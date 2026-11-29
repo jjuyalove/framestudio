@@ -2278,27 +2278,6 @@
       drawLetterText(targetCtx, tSec);
     }
 
-    // ===== 실시간 캔버스 루프 (24fps 제한 + 숨김 화면·백그라운드 완전 정지) =====
-    function isCanvasVisibleView() {
-      return currentView === 'home' || currentView === 'effect' || currentView === 'preview';
-    }
-
-    function animateLoop(now) {
-      if (!isExporting && !document.hidden && isCanvasVisibleView()) {
-        if (now - lastRenderTime >= PREVIEW_FRAME_MS) {
-          lastRenderTime = now;
-          const totalDur = getVideoDurationSec();
-          const elapsed = ((now - animStartTime) / 1000) % totalDur;
-          drawSceneAtTime(ctx, elapsed);
-
-          if (currentView === 'preview') {
-            previewTimerBadge.textContent = `${formatTime(elapsed)} / ${formatTime(totalDur)}`;
-          }
-        }
-      }
-      requestAnimationFrame(animateLoop);
-    }
-
     // ===== 초경량 오디오 스트리밍 재생 =====
     function readAudioDurationFromUrl(url) {
       return new Promise((resolve) => {
@@ -3639,20 +3618,27 @@
       if (recSource) recSource.start(0);
 
       const startMs = performance.now();
-      while (true) {
-        if (exportCancelled) break;
-        const elapsed = (performance.now() - startMs) / 1000;
-        if (elapsed >= durationSec) break;
-        drawSceneAtTime(ctx, elapsed);
-        setSavingProgress((elapsed / durationSec) * 98, `${formatTime(elapsed)} / ${formatTime(durationSec)}`);
-        await new Promise((r) => setTimeout(r, 1000 / EXPORT_FPS));
+      try {
+        while (true) {
+          if (exportCancelled) break;
+          const elapsed = (performance.now() - startMs) / 1000;
+          if (elapsed >= durationSec) break;
+          drawSceneAtTime(ctx, elapsed);
+          setSavingProgress((elapsed / durationSec) * 98, `${formatTime(elapsed)} / ${formatTime(durationSec)}`);
+          await new Promise((r) => setTimeout(r, 1000 / EXPORT_FPS));
+        }
+
+        if (recorder.state !== 'inactive') recorder.stop();
+        if (exportCancelled) return null;
+        return await donePromise;
+      } finally {
+        if (recSource) {
+          try { recSource.stop(); } catch (_) {}
+          try { recSource.disconnect(); } catch (_) {}
+        }
+        if (recDest) { try { recDest.disconnect(); } catch (_) {} }
+        try { stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
       }
-
-      if (recSource) { try { recSource.stop(); } catch (_) {} }
-      if (recorder.state !== 'inactive') recorder.stop();
-
-      if (exportCancelled) return null;
-      return await donePromise;
     }
 
     async function startExport(exportMode = 'short') {
