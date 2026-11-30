@@ -199,34 +199,49 @@
       will-change: left, top;
     }
 
-    /* 음악 구간 슬라이더 커스텀 */
-    input[type="range"].segment-range {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 36px;
-      background: transparent;
-      cursor: pointer;
-      position: relative;
-      z-index: 10;
+    /* 음악 구간 듀얼 슬라이더 (앞=시작 / 뒤=끝 손잡이) */
+    .seg-track-area {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    input[type="range"].segment-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
+    .seg-handle {
+      position: absolute;
+      top: 50%;
+      width: 56px;              /* 손가락으로 잡기 좋은 넉넉한 터치 영역 */
+      height: 56px;
+      margin-left: -28px;
+      margin-top: -28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+      z-index: 12;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .seg-handle::after {
+      content: '';
+      display: block;
       width: 30px;
       height: 30px;
       border-radius: 9999px;
-      background: #F59E0B;
-      border: 4px solid #FFFFFF;
+      background: #FFFFFF;
+      border: 6px solid #F59E0B;
       box-shadow: 0 3px 10px rgba(180, 83, 9, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    input[type="range"].segment-range::-moz-range-thumb {
-      width: 30px;
-      height: 30px;
-      border-radius: 9999px;
-      background: #F59E0B;
-      border: 4px solid #FFFFFF;
-      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.45);
+    .seg-handle.is-dragging {
+      cursor: grabbing;
+      z-index: 20;
+    }
+    .seg-handle.is-dragging::after {
+      transform: scale(1.16);
+      box-shadow: 0 5px 16px rgba(180, 83, 9, 0.55);
+    }
+    .seg-handle:focus { outline: none; }
+    .seg-handle:focus-visible::after {
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35);
     }
   </style>
 </head>
@@ -438,7 +453,7 @@
     </div>
 
     <!-- =========================================================
-         화면 4: 3. 음악 (내장 4곡 + 내 음악 + 후렴 구간 선택기)
+         화면 4: 3. 음악 (내장 4곡 + 내 음악 + 앞·뒤 구간 선택기)
          ========================================================= -->
     <div id="view-music" class="hidden absolute inset-0 z-20 bg-[#F6F7F9] flex-col h-full">
       <header class="shrink-0 bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between">
@@ -513,38 +528,55 @@
             <span id="segmentSongTotalBadge" class="text-xs font-extrabold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">총 0분 00초</span>
           </div>
 
-          <!-- 1) 전체 음악 vs 1분 구간 모드 버튼 -->
-          <div class="grid grid-cols-2 gap-2">
+          <!-- 1) 빠른 선택 (전체 음악 / 1분 구간 / 후렴쯤) -->
+          <div class="grid grid-cols-3 gap-2">
             <button type="button" id="btnSegModeFull"
-              class="py-3 px-2 rounded-2xl border-2 text-base font-black transition">
+              class="py-2.5 px-1 rounded-2xl border-2 text-sm font-black transition">
               전체 음악
             </button>
             <button type="button" id="btnSegModeClip"
-              class="py-3 px-2 rounded-2xl border-2 text-base font-black transition">
-              1분 구간 <span class="block text-[11px] font-bold opacity-85">(최대 60초)</span>
+              class="py-2.5 px-1 rounded-2xl border-2 text-sm font-black transition">
+              1분 구간 <span class="block text-[10px] font-bold opacity-85">(최대 60초)</span>
+            </button>
+            <button type="button" id="btnSegModeChorus"
+              class="py-2.5 px-1 rounded-2xl border-2 text-sm font-black transition">
+              후렴쯤 <span class="block text-[10px] font-bold opacity-85">(1분)</span>
             </button>
           </div>
 
-          <!-- 2) 시작 위치 슬라이더 + 활성 구간 하이라이트 바 -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-extrabold text-slate-600">
-              <span>시작 위치: <strong id="segStartLabel" class="text-amber-700 text-sm">0분 00초</strong></span>
-              <span id="segEndTotalLabel">총 0분 00초</span>
+          <!-- 2) 앞(시작)·뒤(끝) 손잡이 듀얼 슬라이더 -->
+          <div class="space-y-1">
+            <div class="flex items-end justify-between text-xs font-extrabold text-slate-600">
+              <span>시작 <strong id="segStartLabel" class="text-amber-700 text-base">0:00</strong></span>
+              <span>끝 <strong id="segEndLabel" class="text-amber-700 text-base">0:00</strong></span>
             </div>
 
-            <div class="relative h-9 flex items-center">
-              <div class="absolute left-0 right-0 h-3 bg-slate-200 rounded-full overflow-hidden">
-                <div id="segHighlightBar" class="absolute top-0 bottom-0 bg-gradient-to-r from-[#FBC246] to-[#F97316] rounded-full" style="left:0%; width:100%;"></div>
+            <div id="segTrackWrap" class="relative h-16 select-none">
+              <div id="segTrackArea" class="seg-track-area absolute left-7 right-7 top-0 bottom-0 flex items-center">
+                <div class="relative w-full h-3.5 bg-slate-200 rounded-full">
+                  <div id="segHighlightBar" class="absolute top-0 bottom-0 bg-gradient-to-r from-[#FBC246] to-[#F97316] rounded-full" style="left:0%; width:100%;"></div>
+                </div>
+                <div id="segHandleStart" class="seg-handle" style="left:0%;"
+                  role="slider" tabindex="0" aria-label="음악 시작 지점"
+                  aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0초">
+                  <span class="sr-only">시작 지점</span>
+                </div>
+                <div id="segHandleEnd" class="seg-handle" style="left:100%;"
+                  role="slider" tabindex="0" aria-label="음악 끝 지점"
+                  aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0초">
+                  <span class="sr-only">끝 지점</span>
+                </div>
               </div>
-              <input type="range" id="musicStartSlider" class="segment-range" min="0" max="100" step="1" value="0" aria-label="음악 시작 위치 조절" />
             </div>
+
+            <p class="text-[11px] font-bold text-slate-500 text-center leading-tight">노란 손잡이 두 개를 좌우로 밀어 <span class="text-amber-700">앞(시작)</span>과 <span class="text-amber-700">뒤(끝)</span>를 맞춰 보세요</p>
 
             <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 text-center">
-              <p id="segRangeSummary" class="text-sm font-black text-amber-900">선택된 구간: 0분 00초 ~ 끝까지</p>
+              <p id="segRangeSummary" class="text-sm font-black text-amber-900">선택 구간: 0:00 ~ 0:00 (0초)</p>
             </div>
           </div>
 
-          <!-- 3) 5초 이동 & 여기서 듣기 큰 버튼 -->
+          <!-- 3) 5초씩 구간 옮기기 & 이 구간 듣기 -->
           <div class="grid grid-cols-3 gap-2">
             <button type="button" id="btnSegBack5"
               class="py-3 rounded-2xl bg-slate-100 active:scale-95 text-slate-800 text-base font-black">
@@ -557,22 +589,6 @@
             <button type="button" id="btnSegFwd5"
               class="py-3 rounded-2xl bg-slate-100 active:scale-95 text-slate-800 text-base font-black">
               ⏩ 5초
-            </button>
-          </div>
-
-          <!-- 4) 빠른 이동 프리셋 (처음 / 후렴쯤 / 중반) -->
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="btnJumpStart"
-              class="py-2.5 rounded-xl bg-amber-50 border border-amber-200 active:scale-95 text-amber-900 text-sm font-black">
-              처음 (0초)
-            </button>
-            <button type="button" id="btnJumpChorus"
-              class="py-2.5 rounded-xl bg-amber-50 border border-amber-200 active:scale-95 text-amber-900 text-sm font-black">
-              후렴쯤
-            </button>
-            <button type="button" id="btnJumpMid"
-              class="py-2.5 rounded-xl bg-amber-50 border border-amber-200 active:scale-95 text-amber-900 text-sm font-black">
-              중반
             </button>
           </div>
         </div>
@@ -918,8 +934,8 @@
     const lastShownPresetIndices = {};
 
     // 음악 상태 (저장된 값 & 편집 중인 값)
-    let savedMusic = { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0 };
-    let draftMusic = { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0 };
+    let savedMusic = { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0, endTime: 0 };
+    let draftMusic = { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0, endTime: 0 };
 
     let selectedEffect = 'snow'; // 'none' | 'snow' | 'sparkle' | 'bokeh'
     const particles = [];
@@ -1000,12 +1016,31 @@
       return `${m}분 ${s}초`;
     }
 
-    // ===== 음악 구간 길이 계산 =====
+    // ===== 음악 구간 계산 (시작·끝 양쪽 지원) =====
+    //  endTime 이 0 이면 '노래 끝까지'라는 뜻이다. (곡 길이가 나중에 확인돼도 자동으로 따라간다)
+    function getMusicTotalSec(mObj) {
+      return Math.max(5, Math.floor((mObj && mObj.duration) || 60));
+    }
+
+    //  손잡이 두 개가 겹쳐 꼬이지 않도록 두는 최소 구간 길이
+    function getMinSegmentSec(total) {
+      return total >= 20 ? 5 : 3;
+    }
+
+    function getMusicRange(mObj) {
+      const total = getMusicTotalSec(mObj);
+      const minSeg = getMinSegmentSec(total);
+      let start = Number(mObj && mObj.startTime) || 0;
+      let end = Number(mObj && mObj.endTime) || 0;
+      if (!(end > 0)) end = (mObj && mObj.segMode === 'clip60') ? start + 60 : total;
+      start = Math.max(0, Math.min(Math.round(start), total - minSeg));
+      end = Math.max(start + minSeg, Math.min(Math.round(end), total));
+      return { total, minSeg, start, end, length: end - start };
+    }
+
     function getMusicClipDuration(mObj) {
       if (!mObj || mObj.mode === 'none') return 0;
-      const total = Math.max(1, mObj.duration || 60);
-      const remain = Math.max(1, total - (mObj.startTime || 0));
-      return mObj.segMode === 'clip60' ? Math.min(60, remain) : remain;
+      return getMusicRange(mObj).length;
     }
 
     function getShortExportDurationSec() {
@@ -1615,10 +1650,10 @@
       stopLiveAudio();
       const myToken = audioPlayToken;
 
-      const total = Math.max(1, mObj.duration || (track ? (track.duration || 60) : 60));
-      const startSec = Math.max(0, Math.min(mObj.startTime || 0, Math.max(0, total - 1)));
-      const clipDur = getMusicClipDuration(mObj);
-      const endSec = Math.min(total, startSec + clipDur);
+      const total = Math.max(5, mObj.duration || (track ? (track.duration || 60) : 60));
+      const range = getMusicRange(mObj);
+      const startSec = range.start;
+      const endSec = Math.min(total, range.end);
       const st = { mObj, loopClip, startSec, endSec, seekDone: false };
       currentPlay = st;
 
@@ -1626,9 +1661,9 @@
 
       const segTick = () => {
         if (myToken !== audioPlayToken) return;
-        if (liveAudio.currentTime >= endSec - 0.12) {
+        if (liveAudio.currentTime >= st.endSec - 0.12) {
           if (st.loopClip) {
-            try { liveAudio.currentTime = startSec; } catch (_) {}
+            try { liveAudio.currentTime = st.startSec; } catch (_) {}
           } else {
             stopLiveAudio();
           }
@@ -1664,6 +1699,11 @@
           if (Number.isFinite(d) && d > 0) {
             st.mObj.duration = d;
             if (track) track.duration = d;
+            // 곡 길이가 확인되면 시작·끝 지점도 이 곡 길이에 맞춰 다듬는다.
+            const rg = getMusicRange(st.mObj);
+            st.mObj.startTime = rg.start;
+            st.mObj.endTime = (rg.end >= rg.total) ? 0 : rg.end;
+            st.endSec = rg.end;
             if (currentView === 'music') refreshSegmentCardUI();
             else if (currentView === 'preview') refreshPreviewUI();
           }
@@ -2061,43 +2101,148 @@
       }
       card.classList.remove('hidden');
 
-      const total = Math.max(5, Math.floor(draftMusic.duration || 60));
-      const maxStart = Math.max(0, total - 3);
-      if (draftMusic.startTime > maxStart) draftMusic.startTime = maxStart;
+      const range = getMusicRange(draftMusic);
+      // 범위를 벗어난 값은 상태에도 되돌려 둔다. (다음 계산이 어긋나지 않게)
+      draftMusic.startTime = range.start;
+      draftMusic.endTime = (range.end >= range.total) ? 0 : range.end;
 
-      const slider = $('musicStartSlider');
-      slider.max = String(maxStart);
-      slider.value = String(Math.floor(draftMusic.startTime));
+      const startPct = range.total > 0 ? (range.start / range.total) * 100 : 0;
+      const endPct = range.total > 0 ? (range.end / range.total) * 100 : 100;
 
-      const isFull = draftMusic.segMode === 'full';
-      $('btnSegModeFull').className = isFull
-        ? 'py-3 px-2 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-base font-black'
-        : 'py-3 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-500 text-base font-black';
-      $('btnSegModeClip').className = !isFull
-        ? 'py-3 px-2 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-base font-black'
-        : 'py-3 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-500 text-base font-black';
+      const hStart = $('segHandleStart');
+      const hEnd = $('segHandleEnd');
+      hStart.style.left = `${startPct}%`;
+      hEnd.style.left = `${endPct}%`;
+      hStart.setAttribute('aria-valuemin', '0');
+      hStart.setAttribute('aria-valuemax', String(range.total - range.minSeg));
+      hStart.setAttribute('aria-valuenow', String(range.start));
+      hStart.setAttribute('aria-valuetext', formatKoreanTime(range.start));
+      hEnd.setAttribute('aria-valuemin', String(range.minSeg));
+      hEnd.setAttribute('aria-valuemax', String(range.total));
+      hEnd.setAttribute('aria-valuenow', String(range.end));
+      hEnd.setAttribute('aria-valuetext', formatKoreanTime(range.end));
 
-      const startSec = Math.floor(draftMusic.startTime);
-      const clipDur = getMusicClipDuration(draftMusic);
-      const endSec = Math.min(total, Math.round(startSec + clipDur));
+      $('segHighlightBar').style.left = `${startPct}%`;
+      $('segHighlightBar').style.width = `${Math.max(0.8, endPct - startPct)}%`;
 
-      $('segmentSongTotalBadge').textContent = `총 ${formatKoreanTime(total)}`;
-      $('segStartLabel').textContent = formatKoreanTime(startSec);
-      $('segEndTotalLabel').textContent = `총 ${formatKoreanTime(total)}`;
-      $('segRangeSummary').textContent = `선택된 구간: ${formatKoreanTime(startSec)} ~ ${formatKoreanTime(endSec)} (${formatKoreanDurationShort(clipDur)})`;
+      $('segmentSongTotalBadge').textContent = `총 ${formatKoreanTime(range.total)}`;
+      $('segStartLabel').textContent = formatTimeMMSS(range.start);
+      $('segEndLabel').textContent = formatTimeMMSS(range.end);
+      $('segRangeSummary').textContent = `선택 구간: ${formatTimeMMSS(range.start)} ~ ${formatTimeMMSS(range.end)} (${formatKoreanDurationShort(range.length)})`;
 
-      const leftPct = (startSec / total) * 100;
-      const widthPct = Math.max(4, ((endSec - startSec) / total) * 100);
-      $('segHighlightBar').style.left = `${leftPct}%`;
-      $('segHighlightBar').style.width = `${Math.min(100 - leftPct, widthPct)}%`;
+      // 빠른 선택 버튼 중 지금 상태와 맞는 것에 불을 켠다.
+      const chorusStart = Math.max(0, Math.min(range.total - range.minSeg, Math.round(range.total * 0.32)));
+      const isFull = range.start === 0 && range.end === range.total;
+      const isChorus = !isFull && Math.abs(range.start - chorusStart) <= 1
+        && Math.abs(range.end - Math.min(range.total, chorusStart + 60)) <= 1;
+      const isOneMin = !isFull && !isChorus && Math.abs(range.length - Math.min(60, range.total)) <= 1;
+      const setChip = (btn, on) => {
+        btn.className = on
+          ? 'py-2.5 px-1 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-sm font-black'
+          : 'py-2.5 px-1 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-500 text-sm font-black';
+      };
+      setChip($('btnSegModeFull'), isFull);
+      setChip($('btnSegModeClip'), isOneMin);
+      setChip($('btnSegModeChorus'), isChorus);
     }
 
-    function seekAndPlayDraft(newStartSec) {
-      const total = Math.max(5, Math.floor(draftMusic.duration || 60));
-      const maxStart = Math.max(0, total - 3);
-      draftMusic.startTime = Math.max(0, Math.min(maxStart, Math.floor(newStartSec)));
+    // ===== 구간(시작·끝) 직접 조절 =====
+    const segDrag = { active: false, which: null };
+
+    function secFromClientX(clientX) {
+      const area = $('segTrackArea');
+      const rect = area.getBoundingClientRect();
+      if (!rect.width) return 0;
+      const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      return Math.round(pct * getMusicTotalSec(draftMusic));
+    }
+
+    function setMusicRange(startSec, endSec, opts) {
+      opts = opts || {};
+      const total = getMusicTotalSec(draftMusic);
+      const minSeg = getMinSegmentSec(total);
+      const start = Math.max(0, Math.min(Math.round(Number(startSec) || 0), total - minSeg));
+      let end;
+      if (endSec == null) {
+        end = total;                       // 끝까지
+      } else {
+        end = Math.max(start + minSeg, Math.min(Math.round(Number(endSec) || 0), total));
+      }
+      draftMusic.startTime = start;
+      draftMusic.endTime = (end >= total) ? 0 : end;
+      draftMusic.segMode = (start === 0 && draftMusic.endTime === 0) ? 'full' : 'custom';
       refreshSegmentCardUI();
-      playStreamFrom(draftMusic, false);
+      if (opts.play !== false) playStreamFrom(draftMusic, true);
+    }
+
+    // 손잡이 하나만 움직인다. 반대쪽 손잡이를 넘어가면 최소 구간만큼 떨어져 멈춘다.
+    function moveSegHandle(which, sec) {
+      const total = getMusicTotalSec(draftMusic);
+      const minSeg = getMinSegmentSec(total);
+      const range = getMusicRange(draftMusic);
+      if (which === 'start') {
+        const start = Math.max(0, Math.min(Math.round(sec), range.end - minSeg));
+        draftMusic.startTime = start;
+      } else {
+        const end = Math.max(range.start + minSeg, Math.min(Math.round(sec), total));
+        draftMusic.endTime = (end >= total) ? 0 : end;
+      }
+      draftMusic.segMode = (draftMusic.startTime === 0 && draftMusic.endTime === 0) ? 'full' : 'custom';
+      refreshSegmentCardUI();
+    }
+
+    // 구간 전체를 5초씩 옆으로 옮긴다. (길이는 그대로)
+    function shiftMusicWindow(delta) {
+      const range = getMusicRange(draftMusic);
+      const start = Math.max(0, Math.min(range.total - range.length, range.start + delta));
+      setMusicRange(start, Math.min(range.total, start + range.length));
+    }
+
+    function attachSegHandle(el, which) {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        segDrag.active = true;
+        segDrag.which = which;
+        el.classList.add('is-dragging');
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+        moveSegHandle(which, secFromClientX(e.clientX));
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!segDrag.active || segDrag.which !== which) return;
+        moveSegHandle(which, secFromClientX(e.clientX));
+      });
+      const finish = (e) => {
+        if (!segDrag.active || segDrag.which !== which) return;
+        segDrag.active = false;
+        segDrag.which = null;
+        el.classList.remove('is-dragging');
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        playStreamFrom(draftMusic, true);   // 손을 뗀 뒤 그 구간을 처음부터 들려준다
+      };
+      el.addEventListener('pointerup', finish);
+      el.addEventListener('pointercancel', finish);
+      el.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 5 : 1;
+        const range = getMusicRange(draftMusic);
+        const cur = which === 'start' ? range.start : range.end;
+        let next = cur;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = cur - step;
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = cur + step;
+        else return;
+        e.preventDefault();
+        moveSegHandle(which, next);
+      });
+    }
+
+    // 막대 가운데를 눌러도 가까운 손잡이가 그 자리로 온다.
+    function handleSegTrackTap(e) {
+      if (e.target.closest('.seg-handle')) return;
+      const sec = secFromClientX(e.clientX);
+      const range = getMusicRange(draftMusic);
+      const which = Math.abs(sec - range.start) <= Math.abs(sec - range.end) ? 'start' : 'end';
+      moveSegHandle(which, sec);
+      playStreamFrom(draftMusic, true);
     }
 
     $('btnOpenMusic').addEventListener('click', () => {
@@ -2118,9 +2263,10 @@
         draftMusic.builtinIdx = idx;
         draftMusic.duration = BUILTIN_TRACKS[idx].duration;
         draftMusic.startTime = 0;
+        draftMusic.endTime = 0;          // 곡을 새로 고르면 '전체'에서 시작
         updateMusicPlayButtonsUI();
         refreshSegmentCardUI();
-        playStreamFrom(draftMusic, false);
+        playStreamFrom(draftMusic, true);
       });
     });
 
@@ -2140,9 +2286,10 @@
       draftMusic.customName = file.name.replace(/\.[^/.]+$/, '');
       draftMusic.duration = 60;
       draftMusic.startTime = 0;
+      draftMusic.endTime = 0;
       updateMusicPlayButtonsUI();
       refreshSegmentCardUI();
-      playStreamFrom(draftMusic, false);
+      playStreamFrom(draftMusic, true);
       showToast(`'${draftMusic.customName}'을 불러왔어요!`, '🎶');
     }
 
@@ -2156,7 +2303,7 @@
       draftMusic.builtinIdx = -1;
       updateMusicPlayButtonsUI();
       refreshSegmentCardUI();
-      playStreamFrom(draftMusic, false);
+      playStreamFrom(draftMusic, true);
     });
 
     $('btnNoMusic').addEventListener('click', () => {
@@ -2167,35 +2314,33 @@
       refreshSegmentCardUI();
     });
 
-    // 구간 선택기 이벤트 (드래그 중에는 UI만 부드럽게 갱신, 손을 뗄 때 재생)
+    // 구간 선택기 이벤트 (드래그 중에는 화면만 갱신, 손을 뗄 때 그 구간을 들려준다)
+    attachSegHandle($('segHandleStart'), 'start');
+    attachSegHandle($('segHandleEnd'), 'end');
+    $('segTrackArea').addEventListener('pointerdown', handleSegTrackTap);
+
     $('btnSegModeFull').addEventListener('click', () => {
-      draftMusic.segMode = 'full';
-      refreshSegmentCardUI();
-      playStreamFrom(draftMusic, false);
+      setMusicRange(0, null);
     });
     $('btnSegModeClip').addEventListener('click', () => {
-      draftMusic.segMode = 'clip60';
-      refreshSegmentCardUI();
-      playStreamFrom(draftMusic, false);
+      const total = getMusicTotalSec(draftMusic);
+      const range = getMusicRange(draftMusic);
+      const maxStart = Math.max(0, total - Math.min(60, total));
+      const start = Math.min(range.start, maxStart);
+      setMusicRange(start, Math.min(total, start + 60));
     });
-    $('musicStartSlider').addEventListener('input', (e) => {
-      const total = Math.max(5, Math.floor(draftMusic.duration || 60));
-      const maxStart = Math.max(0, total - 3);
-      draftMusic.startTime = Math.max(0, Math.min(maxStart, Math.floor(Number(e.target.value))));
-      refreshSegmentCardUI();
+    $('btnSegModeChorus').addEventListener('click', () => {
+      const total = getMusicTotalSec(draftMusic);
+      const minSeg = getMinSegmentSec(total);
+      const start = Math.max(0, Math.min(total - minSeg, Math.round(total * 0.32)));
+      setMusicRange(start, Math.min(total, start + 60));
     });
-    $('musicStartSlider').addEventListener('change', (e) => {
-      seekAndPlayDraft(Number(e.target.value));
-    });
-    $('btnSegBack5').addEventListener('click', () => seekAndPlayDraft(draftMusic.startTime - 5));
-    $('btnSegFwd5').addEventListener('click', () => seekAndPlayDraft(draftMusic.startTime + 5));
+    $('btnSegBack5').addEventListener('click', () => shiftMusicWindow(-5));
+    $('btnSegFwd5').addEventListener('click', () => shiftMusicWindow(5));
     $('btnSegPlayToggle').addEventListener('click', () => {
       if (isAudioPlaying) stopLiveAudio();
-      else playStreamFrom(draftMusic, false);
+      else playStreamFrom(draftMusic, true);
     });
-    $('btnJumpStart').addEventListener('click', () => seekAndPlayDraft(0));
-    $('btnJumpChorus').addEventListener('click', () => seekAndPlayDraft(Math.floor((draftMusic.duration || 90) * 0.32)));
-    $('btnJumpMid').addEventListener('click', () => seekAndPlayDraft(Math.floor((draftMusic.duration || 90) * 0.50)));
 
     $('btnMusicBack').addEventListener('click', () => {
       stopLiveAudio();
@@ -2304,12 +2449,12 @@
         $('fullExportSubText').textContent = '노래 선택 시 가능';
         $('fullExportSubText').className = 'block text-[11px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap';
       } else {
-        const clipSec = getMusicClipDuration(savedMusic);
+        const rg = getMusicRange(savedMusic);
         fullBtn.disabled = false;
         fullBtn.className = 'py-3.5 px-3 rounded-[22px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2 cursor-pointer';
         $('fullExportIcon').className = 'text-2xl';
-        $('fullExportDurText').textContent = `${formatKoreanDurationShort(clipSec)} 저장`;
-        $('fullExportSubText').textContent = savedMusic.segMode === 'clip60' ? '선택 구간 끝까지' : '노래 끝까지';
+        $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 저장`;
+        $('fullExportSubText').textContent = `${formatTimeMMSS(rg.start)} ~ ${formatTimeMMSS(rg.end)} 구간`;
         $('fullExportSubText').className = 'block text-[11px] font-extrabold text-blue-50 leading-tight mt-0.5 whitespace-nowrap';
       }
     }
@@ -2440,20 +2585,36 @@
       if (detail) $('savingDetailText').textContent = detail;
     }
 
-    // 오디오 구간을 지정 길이에 맞춰 자르고(부족하면 반복) 앞뒤를 부드럽게 만든다.
-    function buildExportAudioSegment(audioCtx, srcBuffer, startOffset, durationSec) {
+    // 오디오에서 선택한 시작~끝 구간만 잘라 지정 길이에 맞춘다.
+    //  영상이 그 구간보다 길면 같은 구간을 반복하고, 반복 이음매는 짧게 겹쳐 '뚝' 끊기는 소리를 막는다.
+    function buildExportAudioSegment(audioCtx, srcBuffer, startSec, endSec, durationSec) {
       const rate = srcBuffer.sampleRate;
       const numCh = Math.min(2, srcBuffer.numberOfChannels);
       const total = Math.max(1024, Math.floor(durationSec * rate));
       const out = audioCtx.createBuffer(numCh, total, rate);
       const srcLen = srcBuffer.length;
-      const startSample = Math.min(Math.max(0, Math.floor((startOffset || 0) * rate)), Math.max(0, srcLen - 1));
-      const fadeSamples = Math.min(Math.floor(0.6 * rate), Math.floor(total / 3));
+      const winStart = Math.min(Math.max(0, Math.floor((startSec || 0) * rate)), Math.max(0, srcLen - 1));
+      const winEnd = Math.min(srcLen, Math.max(winStart + 1, Math.floor((endSec || srcBuffer.duration) * rate)));
+      const winLen = Math.max(1, winEnd - winStart);
+      const loops = winLen < total;
+      // 반복 이음매 20ms 겹침
+      const xf = Math.min(Math.floor(0.02 * rate), Math.floor(winLen / 4), Math.floor(total / 4));
+      const fadeSamples = Math.min(Math.floor(0.5 * rate), Math.floor(total / 3));
       for (let ch = 0; ch < numCh; ch++) {
         const src = srcBuffer.getChannelData(ch);
         const dst = out.getChannelData(ch);
-        for (let i = 0; i < total; i++) {
-          dst[i] = src[(startSample + i) % srcLen];
+        if (!loops) {
+          for (let i = 0; i < total; i++) dst[i] = src[winStart + i];
+        } else {
+          for (let i = 0; i < total; i++) {
+            const pos = i % winLen;
+            let v = src[winStart + pos];
+            if (xf > 0) {
+              if (pos < xf) v *= pos / xf;
+              else if (pos > winLen - xf) v *= (winLen - pos) / xf;
+            }
+            dst[i] = v;
+          }
         }
         for (let k = 0; k < fadeSamples; k++) {
           const g = 0.5 - 0.5 * Math.cos((Math.PI * k) / fadeSamples);
@@ -2519,8 +2680,10 @@
         setSavingProgress(1, '음악을 준비하고 있어요...');
         try { decoded = await loadAudioBufferForExport(tmpCtx); } catch (_) { decoded = null; }
         if (decoded) {
-          const startOffset = Math.min(Math.max(0, savedMusic.startTime || 0), Math.max(0, decoded.duration - 0.4));
-          segment = buildExportAudioSegment(tmpCtx, decoded, startOffset, durationSec);
+          const rg = getMusicRange(savedMusic);
+          const safeStart = Math.min(rg.start, Math.max(0, decoded.duration - 0.5));
+          const safeEnd = Math.min(decoded.duration, Math.max(safeStart + 0.5, rg.end));
+          segment = buildExportAudioSegment(tmpCtx, decoded, safeStart, safeEnd, durationSec);
           decoded = null;
           if (typeof AudioEncoder !== 'undefined' && segment) {
             let supported = false;
@@ -2723,12 +2886,14 @@
               if (decoded) {
                 const dest = audioCtx.createMediaStreamDestination();
                 const gain = audioCtx.createGain();
-                const startOffset = Math.min(Math.max(0, savedMusic.startTime || 0), Math.max(0, decoded.duration - 1));
+                const rg = getMusicRange(savedMusic);
+                const winStart = Math.min(Math.max(0, rg.start), Math.max(0, decoded.duration - 1));
+                const winEnd = Math.min(decoded.duration, Math.max(winStart + 1, rg.end));
                 audioSource = audioCtx.createBufferSource();
                 audioSource.buffer = decoded;
                 audioSource.loop = true;
-                audioSource.loopStart = startOffset;
-                audioSource.loopEnd = Math.min(decoded.duration, startOffset + Math.max(1, durationSec));
+                audioSource.loopStart = winStart;
+                audioSource.loopEnd = winEnd;
                 gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
                 gain.gain.linearRampToValueAtTime(0.92, audioCtx.currentTime + 1.0);
                 if (durationSec > 2.5) {
@@ -2738,7 +2903,7 @@
                 audioSource.connect(gain);
                 gain.connect(dest);
                 dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-                audioSource.start(0, startOffset);
+                audioSource.start(0, winStart);
               }
             } catch (audioErr) {
               console.warn('오디오 준비 실패:', audioErr);
