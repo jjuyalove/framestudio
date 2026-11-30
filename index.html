@@ -243,6 +243,73 @@
     .seg-handle:focus-visible::after {
       box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35);
     }
+
+    /* 선택한 구간 길이 — 한눈에 읽히는 큰 초 수 배지 */
+    .seg-length-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 22px;
+      border: 3px solid #F59E0B;
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 55%, #FFEDD5 100%);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+      text-align: center;
+    }
+    .seg-length-badge.is-dragging {
+      border-color: #EA580C;
+      box-shadow: 0 0 0 4px rgba(251, 194, 70, 0.45), 0 6px 18px rgba(234, 88, 12, 0.3);
+    }
+    .seg-length-icon {
+      font-size: 26px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+    .seg-length-body {
+      min-width: 0;
+    }
+    .seg-length-caption {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 900;
+      color: #B45309;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .seg-length-main {
+      margin: 1px 0 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.05;
+      color: #7C2D12;
+    }
+    .seg-length-main #segLengthBig {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .seg-length-unit {
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .seg-length-detail {
+      margin: 3px 0 0;
+      font-size: 14px;
+      font-weight: 900;
+      color: #B45309;
+      line-height: 1.25;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 360px) {
+      .seg-length-main #segLengthBig { font-size: 38px; }
+      .seg-length-unit { font-size: 20px; }
+      .seg-length-detail { font-size: 13px; }
+    }
   </style>
 </head>
 <body>
@@ -528,6 +595,18 @@
             <span id="segmentSongTotalBadge" class="text-xs font-extrabold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">총 0분 00초</span>
           </div>
 
+          <!-- 0) 선택한 구간 길이 — 큰 글씨로 바로 읽히게 -->
+          <div id="segLengthBadge" class="seg-length-badge">
+            <span class="seg-length-icon" aria-hidden="true">⏱️</span>
+            <div class="seg-length-body">
+              <p class="seg-length-caption">선택한 구간 길이</p>
+              <p class="seg-length-main">
+                <span id="segLengthBig">0</span><span class="seg-length-unit">초</span>
+              </p>
+              <p id="segLengthDetail" class="seg-length-detail">0:00 ~ 0:00</p>
+            </div>
+          </div>
+
           <!-- 1) 빠른 선택 (전체 음악 / 1분 구간 / 후렴쯤) -->
           <div class="grid grid-cols-3 gap-2">
             <button type="button" id="btnSegModeFull"
@@ -571,9 +650,8 @@
 
             <p class="text-[11px] font-bold text-slate-500 text-center leading-tight">노란 손잡이 두 개를 좌우로 밀어 <span class="text-amber-700">앞(시작)</span>과 <span class="text-amber-700">뒤(끝)</span>를 맞춰 보세요</p>
 
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 text-center">
-              <p id="segRangeSummary" class="text-sm font-black text-amber-900">선택 구간: 0:00 ~ 0:00 (0초)</p>
-            </div>
+            <!-- 화면 낭독기용 요약(같은 내용을 글자로도 남겨 둔다) -->
+            <p id="segRangeSummary" class="sr-only">선택 구간: 0:00 ~ 0:00 (0초)</p>
           </div>
 
           <!-- 3) 5초씩 구간 옮기기 & 이 구간 듣기 -->
@@ -2134,6 +2212,14 @@
       $('segmentSongTotalBadge').textContent = `총 ${formatKoreanTime(range.total)}`;
       $('segStartLabel').textContent = formatClock(range.start);
       $('segEndLabel').textContent = formatClock(range.end);
+      // 선택한 구간 길이 — 큰 초 수 배지 (손잡이를 미는 동안에도 즉시 바뀐다)
+      const lenSec = Math.max(0, Math.round(range.length));
+      $('segLengthBig').textContent = String(lenSec);
+      $('segLengthDetail').textContent = lenSec >= 60
+        ? `${formatKoreanDurationShort(lenSec)} (${formatClock(range.start)} ~ ${formatClock(range.end)})`
+        : `${formatClock(range.start)} ~ ${formatClock(range.end)}`;
+      $('segLengthBadge').classList.toggle('is-dragging', Boolean(segDrag.active));
+
       $('segRangeSummary').textContent = `선택 구간: ${formatClock(range.start)} ~ ${formatClock(range.end)} (${formatKoreanDurationShort(range.length)})`;
 
       // 빠른 선택 버튼 중 지금 상태와 맞는 것에 불을 켠다.
@@ -2224,6 +2310,7 @@
         segDrag.active = false;
         segDrag.which = null;
         el.classList.remove('is-dragging');
+        $('segLengthBadge').classList.remove('is-dragging');
         try { el.releasePointerCapture(e.pointerId); } catch (_) {}
         playStreamFrom(draftMusic, true);   // 손을 뗀 뒤 그 구간을 처음부터 들려준다
       };
