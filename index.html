@@ -998,6 +998,12 @@
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
+    // 구간 표시용 짧은 시계 표기 (예: 0:40)
+    function formatClock(sec) {
+      const s = Math.max(0, Math.round(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
     function formatKoreanTime(sec) {
       const total = Math.max(0, Math.round(sec));
       const m = Math.floor(total / 60);
@@ -2126,9 +2132,9 @@
       $('segHighlightBar').style.width = `${Math.max(0.8, endPct - startPct)}%`;
 
       $('segmentSongTotalBadge').textContent = `총 ${formatKoreanTime(range.total)}`;
-      $('segStartLabel').textContent = formatTimeMMSS(range.start);
-      $('segEndLabel').textContent = formatTimeMMSS(range.end);
-      $('segRangeSummary').textContent = `선택 구간: ${formatTimeMMSS(range.start)} ~ ${formatTimeMMSS(range.end)} (${formatKoreanDurationShort(range.length)})`;
+      $('segStartLabel').textContent = formatClock(range.start);
+      $('segEndLabel').textContent = formatClock(range.end);
+      $('segRangeSummary').textContent = `선택 구간: ${formatClock(range.start)} ~ ${formatClock(range.end)} (${formatKoreanDurationShort(range.length)})`;
 
       // 빠른 선택 버튼 중 지금 상태와 맞는 것에 불을 켠다.
       const chorusStart = Math.max(0, Math.min(range.total - range.minSeg, Math.round(range.total * 0.32)));
@@ -2204,6 +2210,7 @@
         segDrag.active = true;
         segDrag.which = which;
         el.classList.add('is-dragging');
+        try { el.focus({ preventScroll: true }); } catch (_) {}
         try { el.setPointerCapture(e.pointerId); } catch (_) {}
         if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
         moveSegHandle(which, secFromClientX(e.clientX));
@@ -2454,7 +2461,7 @@
         fullBtn.className = 'py-3.5 px-3 rounded-[22px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2 cursor-pointer';
         $('fullExportIcon').className = 'text-2xl';
         $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 저장`;
-        $('fullExportSubText').textContent = `${formatTimeMMSS(rg.start)} ~ ${formatTimeMMSS(rg.end)} 구간`;
+        $('fullExportSubText').textContent = `${formatClock(rg.start)} ~ ${formatClock(rg.end)} 구간`;
         $('fullExportSubText').className = 'block text-[11px] font-extrabold text-blue-50 leading-tight mt-0.5 whitespace-nowrap';
       }
     }
