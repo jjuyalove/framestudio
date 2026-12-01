@@ -29,6 +29,10 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 동글동글체(Dongle) — 예전 주소(projectnoonnu noonfonts_21082)가 404가 되어 구글 폰트로 받아온다 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap" />
   <!-- 브라우저 안에서 바로 MP4(H.264+AAC)를 만드는 라이브러리 -->
   <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
 
@@ -41,13 +45,7 @@
       font-display: swap;
     }
 
-    /* 2. 동글동글 볼드체 */
-    @font-face {
-      font-family: 'Donggle';
-      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_21082@1.0/Dongle-Bold.woff') format('woff');
-      font-weight: 700;
-      font-display: swap;
-    }
+    /* 2. 동글동글 볼드체 — 구글 폰트 'Dongle'(위 link)로 불러온다 */
 
     /* 3. 손글씨체 (학교안심 오카리나) */
     @font-face {
@@ -84,7 +82,7 @@
     }
 
     .font-dandi { font-family: 'Dandi', 'Nanum Myeongjo', serif; font-weight: 700; }
-    .font-dongle { font-family: 'Donggle', 'Pretendard', sans-serif; font-weight: 700; }
+    .font-dongle { font-family: 'Dongle', 'Pretendard', sans-serif; font-weight: 700; }
     .font-ocarina { font-family: 'SchoolSafetyOcarina', 'Pretendard', cursive, sans-serif; }
     .font-bawi { font-family: 'Jeongmeokbawi', 'Nanum Myeongjo', serif; }
 
@@ -368,6 +366,7 @@
           <button type="button" id="btnBannerOpenExternal" class="bg-white text-amber-800 px-2.5 py-1 rounded-xl font-black shrink-0">바로 열기</button>
         </div>
 
+        <!-- 임시 저장 복원 안내 (30분 안에 다시 들어왔을 때만 보인다) -->
         <div class="bg-white rounded-[22px] px-4 py-2.5 shadow-lg border-2 border-amber-100 flex items-center justify-between">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl shrink-0">🎬</span>
@@ -384,6 +383,15 @@
             <span id="homeSoundIcon">🔊</span>
             <span id="homeSoundLabel">켜짐</span>
           </button>
+        </div>
+
+        <!-- 임시 저장 복원 안내 (30분 안에 다시 들어왔을 때만 보인다) -->
+        <div id="draftRestoreBar" class="hidden bg-white rounded-2xl px-3 py-2 shadow-lg border-2 border-emerald-300 flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-black text-slate-800 leading-tight truncate"><span aria-hidden="true">💾</span> 방금 하던 작업을 불러왔어요</p>
+            <button type="button" id="btnResetDraft" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-600 text-xs font-black active:scale-95">새로 만들기</button>
+          </div>
+          <p id="draftRestoreDetail" class="text-[11px] font-bold text-emerald-700 leading-tight">사진 · 문구 · 음악 · 30분 동안 보관</p>
         </div>
       </div>
 
@@ -882,7 +890,7 @@
     // ===== 4가지 웹폰트 설정 =====
     const FONT_OPTIONS = {
       dandi:   { label: '단디체',   family: '"Dandi", "Nanum Myeongjo", serif', loadFamily: 'Dandi', weight: '700', sizeScale: 1.0,  lineRatio: 1.75 },
-      dongle:  { label: '동글동글', family: '"Donggle", "Pretendard", sans-serif', loadFamily: 'Donggle', weight: '700', sizeScale: 1.32, lineRatio: 1.38 },
+      dongle:  { label: '동글동글', family: '"Dongle", "Pretendard", sans-serif', loadFamily: 'Dongle', weight: '700', sizeScale: 1.32, lineRatio: 1.38 },
       ocarina: { label: '손글씨체', family: '"SchoolSafetyOcarina", "Pretendard", cursive, sans-serif', loadFamily: 'SchoolSafetyOcarina', weight: '400', sizeScale: 1.04, lineRatio: 1.70 },
       bawi:    { label: '정묵바위', family: '"Jeongmeokbawi", "Nanum Myeongjo", serif', loadFamily: 'Jeongmeokbawi', weight: '400', sizeScale: 1.08, lineRatio: 1.70 }
     };
@@ -1059,7 +1067,7 @@
 
     // ===== 토스트 알림 =====
     let toastTimer = null;
-    function showToast(msg, icon = '✨') {
+    function showToast(msg, icon = '✨', durationMs = 2200) {
       $('toastIcon').textContent = icon;
       $('toastMessage').textContent = msg;
       $('toastBox').classList.remove('hidden');
@@ -1068,8 +1076,486 @@
       toastTimer = setTimeout(() => {
         $('toastBox').classList.add('hidden');
         $('toastBox').classList.remove('flex');
-      }, 2200);
+      }, durationMs);
     }
+
+    // ===== 임시 저장(IndexedDB) — 뒤로 나갔다 다시 들어와도 30분 동안 작업 내용 유지 =====
+    //  · 바꿀 때마다(잠깐 쉬면) + 화면을 벗어날 때(visibilitychange·pagehide) 저장
+    //  · 다시 열었을 때 savedAt 이 30분 이내면 그대로 복원, 넘었으면 지우고 처음부터
+    //  · 슬롯은 current_draft 한 칸만 쓴다 (덮어쓰기·만료 삭제로 용량이 무한히 쌓이지 않음)
+    const DRAFT_DB_NAME = 'framestudio-draft';
+    const DRAFT_STORE = 'draft';
+    const DRAFT_KEY = 'current_draft';
+    const DRAFT_MIRROR_KEY = 'framestudio-draft-note-v1';   // 뒤로 가기 직전 설정을 잡아 두는 작은 쪽지(localStorage)
+    const DRAFT_TTL_MS = 30 * 60 * 1000;              // 30분
+    const DRAFT_SAVE_DEBOUNCE_MS = 500;
+    const DRAFT_PHOTO_QUALITY = 0.86;                 // 사진은 540x960 JPEG 로 보관
+    const DRAFT_MAX_AUDIO_BYTES = 25 * 1024 * 1024;   // 내 음악은 25MB까지만 보관
+
+    const photoBlobCache = new WeakMap();
+    let draftDbPromise = null;
+    let draftSaveTimer = null;
+    let draftSaving = false;
+    let draftSaveAgain = false;
+    let draftRestoring = false;
+    let draftQuotaWarned = false;
+    let draftResetArmTimer = null;
+
+    function emptyMusicState() {
+      return { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0, endTime: 0 };
+    }
+
+    function openDraftDb() {
+      if (draftDbPromise) return draftDbPromise;
+      draftDbPromise = new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined' || !indexedDB) { resolve(null); return; }
+        let req = null;
+        try { req = indexedDB.open(DRAFT_DB_NAME, 1); } catch (_) { resolve(null); return; }
+        req.onupgradeneeded = () => {
+          try {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DRAFT_STORE)) db.createObjectStore(DRAFT_STORE);
+          } catch (_) {}
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+        // 열리지 않는 환경(사생활 보호 모드 등)에서는 임시 저장 없이 그냥 동작하게 둔다
+        setTimeout(() => resolve(null), 4000);
+      });
+      return draftDbPromise;
+    }
+
+    async function draftPut(value) {
+      const db = await openDraftDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        let tx = null;
+        try { tx = db.transaction(DRAFT_STORE, 'readwrite'); } catch (_) { resolve(false); return; }
+        try { tx.objectStore(DRAFT_STORE).put(value, DRAFT_KEY); } catch (_) { resolve(false); return; }
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      });
+    }
+
+    async function draftGet() {
+      const db = await openDraftDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        let tx = null;
+        try { tx = db.transaction(DRAFT_STORE, 'readonly'); } catch (_) { resolve(null); return; }
+        let out = null;
+        try {
+          const req = tx.objectStore(DRAFT_STORE).get(DRAFT_KEY);
+          req.onsuccess = () => { out = req.result || null; };
+          req.onerror = () => { out = null; };
+        } catch (_) { resolve(null); return; }
+        tx.oncomplete = () => resolve(out);
+        tx.onerror = () => resolve(null);
+        tx.onabort = () => resolve(null);
+      });
+    }
+
+    async function draftDelete() {
+      const db = await openDraftDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(DRAFT_STORE, 'readwrite');
+        tx.objectStore(DRAFT_STORE).delete(DRAFT_KEY);
+      } catch (_) {}
+    }
+
+    // 사진·음악 파일처럼 큰 것은 IndexedDB 에, 문구·구간·효과 같은 작은 설정은
+    // localStorage 에도 동시에 적어 둔다. (뒤로 가기 직전 변경도 안전하게 남는다)
+    function writeDraftMirror(savedAt) {
+      try {
+        localStorage.setItem(DRAFT_MIRROR_KEY, JSON.stringify({
+          savedAt: Number(savedAt) || Date.now(),
+          text: { preset: savedTextPreset || '', body: savedTextBody || '' },
+          music: {
+            mode: savedMusic.mode,
+            builtinIdx: savedMusic.builtinIdx,
+            customName: savedMusic.customName || '',
+            duration: Number(savedMusic.duration) || 0,
+            segMode: savedMusic.segMode || 'full',
+            startTime: Number(savedMusic.startTime) || 0,
+            endTime: Number(savedMusic.endTime) || 0
+          },
+          effect: selectedEffect,
+          font: { key: selectedFontKey, size: fontStepIdx, speed: speedStepIdx, lastNonZeroSpeed: lastNonZeroSpeedIdx },
+          muted: homeSoundMuted
+        }));
+      } catch (_) {}
+    }
+
+    function readDraftMirror() {
+      try {
+        const raw = localStorage.getItem(DRAFT_MIRROR_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return (obj && typeof obj === 'object') ? obj : null;
+      } catch (_) { return null; }
+    }
+
+    function clearDraftMirror() {
+      try { localStorage.removeItem(DRAFT_MIRROR_KEY); } catch (_) {}
+    }
+
+    function canvasToJpegBlob(canvas, quality) {
+      return new Promise((resolve) => {
+        try {
+          canvas.toBlob((b) => resolve(b || null), 'image/jpeg', quality);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    // 한 번 만든 사진 Blob 은 다시 쓰기 (저장할 때마다 다시 압축하지 않는다)
+    function getCachedPhotoBlob(canvas, quality) {
+      let entry = photoBlobCache.get(canvas);
+      if (!entry) { entry = {}; photoBlobCache.set(canvas, entry); }
+      const key = String(quality);
+      if (!entry[key]) entry[key] = canvasToJpegBlob(canvas, quality);
+      return entry[key];
+    }
+
+    function imageFromBlob(blob) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    // 9:16 으로 꽉 채워 자른 캔버스 + 목록용 썸네일 만들기
+    function makePhotoItemFromImage(img) {
+      const c = document.createElement('canvas');
+      c.width = WIDTH; c.height = HEIGHT;
+      const g = c.getContext('2d', { alpha: false });
+      const cRatio = WIDTH / HEIGHT;
+      const iRatio = img.naturalWidth / img.naturalHeight;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (iRatio > cRatio) { sw = img.naturalHeight * cRatio; sx = (img.naturalWidth - sw) / 2; }
+      else { sh = img.naturalWidth / cRatio; sy = (img.naturalHeight - sh) / 2; }
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, WIDTH, HEIGHT);
+
+      const tc = document.createElement('canvas');
+      tc.width = 180; tc.height = 240;
+      tc.getContext('2d', { alpha: false }).drawImage(c, 0, 0, WIDTH, HEIGHT, 0, 0, 180, 240);
+      return { canvas: c, thumbUrl: tc.toDataURL('image/jpeg', 0.72) };
+    }
+
+    async function photoItemFromBlob(blob) {
+      const img = await imageFromBlob(blob);
+      if (!img) return null;
+      return makePhotoItemFromImage(img);
+    }
+
+    async function buildDraftSnapshot(quality) {
+      const photos = [];
+      for (const item of selectedImages) {
+        if (!item || !item.canvas) continue;
+        const blob = await getCachedPhotoBlob(item.canvas, quality);
+        if (blob) photos.push({ blob });
+      }
+
+      const music = {
+        mode: savedMusic.mode,
+        builtinIdx: savedMusic.builtinIdx,
+        customName: savedMusic.customName || '',
+        duration: Number(savedMusic.duration) || 0,
+        segMode: savedMusic.segMode || 'full',
+        startTime: Number(savedMusic.startTime) || 0,
+        endTime: Number(savedMusic.endTime) || 0,
+        customBlob: null,
+        customTooLarge: false
+      };
+      if (savedMusic.mode === 'custom' && savedMusic.customFile) {
+        if (savedMusic.customFile.size <= DRAFT_MAX_AUDIO_BYTES) music.customBlob = savedMusic.customFile;
+        else music.customTooLarge = true;
+      }
+
+      return {
+        v: 1,
+        savedAt: Date.now(),
+        photos,
+        text: { preset: savedTextPreset || '', body: savedTextBody || '' },
+        music,
+        effect: selectedEffect,
+        font: { key: selectedFontKey, size: fontStepIdx, speed: speedStepIdx, lastNonZeroSpeed: lastNonZeroSpeedIdx },
+        muted: homeSoundMuted
+      };
+    }
+
+    // 정말 남길 내용이 있을 때만 저장한다. (아무것도 안 했으면 저장소도 비운다)
+    function draftHasContent(d) {
+      if (!d) return false;
+      if (d.photos && d.photos.length) return true;
+      if (d.text && String(d.text.body || '').trim()) return true;
+      if (d.music && d.music.mode && d.music.mode !== 'none') return true;
+      if (d.effect && d.effect !== 'snow') return true;
+      if (d.font) {
+        if (d.font.key && d.font.key !== 'dandi') return true;
+        if (d.font.size != null && Number(d.font.size) !== 1) return true;
+        if (d.font.speed != null && Number(d.font.speed) !== 2) return true;
+      }
+      return false;
+    }
+
+    function scheduleDraftSave() {
+      if (draftRestoring) return;
+      writeDraftMirror();          // 작은 설정은 바로바로(동기) 남긴다
+      if (draftSaveTimer) clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(() => {
+        draftSaveTimer = null;
+        saveDraftNow();
+      }, DRAFT_SAVE_DEBOUNCE_MS);
+    }
+
+    async function saveDraftNow() {
+      if (draftRestoring) return;
+      if (draftSaveTimer) { clearTimeout(draftSaveTimer); draftSaveTimer = null; }
+      if (draftSaving) { draftSaveAgain = true; return; }
+      draftSaving = true;
+      try {
+        let snapshot = await buildDraftSnapshot(DRAFT_PHOTO_QUALITY);
+        if (!draftHasContent(snapshot)) {
+          await draftDelete();
+          clearDraftMirror();
+          return;
+        }
+        writeDraftMirror(snapshot.savedAt);
+        let ok = await draftPut(snapshot);
+        if (!ok && snapshot.photos.length) {
+          // 공간이 모자라면 사진을 더 가볍게 다시 담아 한 번 더 시도한다
+          try { snapshot = await buildDraftSnapshot(0.62); ok = await draftPut(snapshot); } catch (_) { ok = false; }
+        }
+        if (!ok && !draftQuotaWarned) {
+          draftQuotaWarned = true;
+          console.warn('임시 저장 공간이 부족해 저장하지 못했어요.');
+        }
+      } catch (err) {
+        console.warn('임시 저장 실패:', err);
+      } finally {
+        draftSaving = false;
+        if (draftSaveAgain) { draftSaveAgain = false; scheduleDraftSave(); }
+      }
+    }
+
+    async function restoreDraftOnStart() {
+      let draft = null;
+      try { draft = await draftGet(); } catch (_) { draft = null; }
+      const mirror = readDraftMirror();
+      const draftAt = draft ? (Number(draft.savedAt) || 0) : 0;
+      const mirrorAt = mirror ? (Number(mirror.savedAt) || 0) : 0;
+      const newestAt = Math.max(draftAt, mirrorAt);
+      if (!newestAt) return false;
+
+      const age = Date.now() - newestAt;
+      if (age < 0 || age > DRAFT_TTL_MS) {
+        await draftDelete();       // 30분이 지났으면 깨끗이 지우고 새로 시작
+        clearDraftMirror();
+        return false;
+      }
+
+      let source = draft;
+      if (mirror && mirrorAt > draftAt) {
+        // 뒤로 가기 직전에 바꾼 설정은 localStorage 쪽이 더 최신이다
+        source = {
+          ...(draft || {}),
+          savedAt: mirrorAt,
+          photos: draft ? draft.photos : [],
+          text: mirror.text || (draft && draft.text) || {},
+          music: {
+            ...(draft && draft.music ? draft.music : {}),
+            ...(mirror.music || {}),
+            customBlob: draft && draft.music ? (draft.music.customBlob || null) : null,
+            customTooLarge: draft && draft.music ? Boolean(draft.music.customTooLarge) : false
+          },
+          effect: mirror.effect || (draft && draft.effect),
+          font: mirror.font || (draft && draft.font),
+          muted: mirror.muted
+        };
+      }
+
+      draftRestoring = true;
+      try {
+        await applyDraftSnapshot(source || {});
+      } catch (err) {
+        console.warn('임시 저장 불러오기 실패:', err);
+      } finally {
+        draftRestoring = false;
+      }
+      // 사진·문구·음악·효과가 실제로 되살아났을 때만 '불러왔어요' 안내를 보여준다
+      return selectedImages.length > 0
+        || Boolean(savedTextBody.trim())
+        || savedMusic.mode !== 'none'
+        || selectedEffect !== 'snow';
+    }
+
+    async function applyDraftSnapshot(draft) {
+      // 1) 사진 (순서 그대로)
+      if (Array.isArray(draft.photos) && draft.photos.length) {
+        const items = [];
+        for (const p of draft.photos.slice(0, MAX_PHOTOS)) {
+          if (!p || !p.blob) continue;
+          const item = await photoItemFromBlob(p.blob);
+          if (item) items.push(item);
+        }
+        if (items.length) {
+          selectedImages = items;
+          draftImages = [...selectedImages];
+        }
+      }
+
+      // 2) 문구
+      const text = draft.text || {};
+      savedTextBody = typeof text.body === 'string' ? text.body : '';
+      savedTextPreset = typeof text.preset === 'string' ? text.preset : '';
+      textCacheKey = '';
+      try { $('textBodyInput').value = savedTextBody; } catch (_) {}
+
+      // 3) 음악 (내 음악은 저장해 둔 파일로 다시 만들어 쓴다)
+      const m = draft.music || {};
+      const segMode = (m.segMode === 'clip60') ? 'clip60' : 'full';
+      const startTime = Number(m.startTime) || 0;
+      const endTime = Number(m.endTime) || 0;
+      if (m.mode === 'custom' && m.customBlob) {
+        const name = m.customName || '내 음악';
+        let file = null;
+        try { file = new File([m.customBlob], `${name}.mp3`, { type: m.customBlob.type || 'audio/mpeg' }); } catch (_) { file = null; }
+        if (file) {
+          savedMusic = {
+            mode: 'custom', builtinIdx: -1, customFile: file,
+            customUrl: URL.createObjectURL(file), customName: name,
+            duration: Number(m.duration) || 60, segMode, startTime, endTime
+          };
+        }
+      } else if (m.mode === 'builtin' && BUILTIN_TRACKS[m.builtinIdx]) {
+        const idx = Number(m.builtinIdx);
+        savedMusic = {
+          mode: 'builtin', builtinIdx: idx, customFile: null, customUrl: null, customName: '',
+          duration: Number(m.duration) || BUILTIN_TRACKS[idx].duration, segMode, startTime, endTime
+        };
+      } else if (m.mode === 'custom') {
+        // 음악 파일을 함께 보관하지 못한 경우(용량 초과·파일 선택 직후 이탈)
+        setTimeout(() => showToast('내 음악은 파일을 함께 보관하지 못했어요. 다시 골라 주세요.', '🎵', 4000), 1200);
+      }
+      draftMusic = { ...savedMusic };
+
+      // 4) 효과·글꼴·크기·속도·소리
+      if (typeof draft.effect === 'string') selectedEffect = draft.effect;
+      const f = draft.font || {};
+      if (f.key && FONT_OPTIONS[f.key]) selectedFontKey = f.key;
+      if (f.size != null) fontStepIdx = Math.max(0, Math.min(4, Math.round(Number(f.size) || 0)));
+      if (f.speed != null) speedStepIdx = Math.max(0, Math.min(5, Math.round(Number(f.speed) || 0)));
+      lastNonZeroSpeedIdx = (f.lastNonZeroSpeed != null)
+        ? Math.max(1, Math.min(5, Math.round(Number(f.lastNonZeroSpeed) || 2)))
+        : (speedStepIdx > 0 ? speedStepIdx : 2);
+      homeSoundMuted = Boolean(draft.muted);
+      lastFrameTime = 0;
+
+      // 글꼴을 먼저 받아 둬야 복원한 문구가 같은 모양으로 그려진다
+      const opt = FONT_OPTIONS[selectedFontKey];
+      if (opt && document.fonts && document.fonts.load) {
+        try {
+          await document.fonts.load(`${opt.weight} 40px "${opt.loadFamily}"`);
+          textCacheKey = '';
+        } catch (_) {}
+      }
+    }
+
+    function describeDraftSummary() {
+      const parts = [];
+      if (selectedImages.length) parts.push(`사진 ${selectedImages.length}장`);
+      if (savedTextBody.trim()) parts.push('문구');
+      if (savedMusic.mode === 'builtin' && BUILTIN_TRACKS[savedMusic.builtinIdx]) {
+        parts.push(BUILTIN_TRACKS[savedMusic.builtinIdx].name);
+      } else if (savedMusic.mode === 'custom') {
+        parts.push(savedMusic.customName || '내 음악');
+      }
+      if (!parts.length) parts.push('설정');
+      return parts.join(' · ');
+    }
+
+    function hideDraftRestoreBar() {
+      const bar = $('draftRestoreBar');
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+      disarmDraftResetButton();
+    }
+
+    function showDraftRestoredNotice() {
+      const detail = $('draftRestoreDetail');
+      if (detail) detail.textContent = `${describeDraftSummary()} · 30분 동안 보관`;
+      const bar = $('draftRestoreBar');
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+    }
+
+    function disarmDraftResetButton() {
+      clearTimeout(draftResetArmTimer);
+      draftResetArmTimer = null;
+      const btn = $('btnResetDraft');
+      if (!btn) return;
+      btn.dataset.armed = '0';
+      btn.textContent = '새로 만들기';
+      btn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-600 text-xs font-black active:scale-95';
+    }
+
+    function armDraftResetButton() {
+      const btn = $('btnResetDraft');
+      if (!btn) return;
+      btn.dataset.armed = '1';
+      btn.textContent = '정말 지울까요?';
+      btn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-black active:scale-95 shadow';
+      clearTimeout(draftResetArmTimer);
+      draftResetArmTimer = setTimeout(disarmDraftResetButton, 4000);
+    }
+
+    // 처음 상태로 되돌리고 보관해 둔 임시 저장도 지운다
+    function resetAllContent() {
+      stopLiveAudio();
+      if (savedMusic.customUrl) { try { URL.revokeObjectURL(savedMusic.customUrl); } catch (_) {} }
+      if (draftMusic.customUrl && draftMusic.customUrl !== savedMusic.customUrl) {
+        try { URL.revokeObjectURL(draftMusic.customUrl); } catch (_) {}
+      }
+      savedMusic = emptyMusicState();
+      draftMusic = emptyMusicState();
+      selectedImages = [];
+      draftImages = [];
+      savedTextBody = '';
+      savedTextPreset = '';
+      draftTextPreset = 'custom';
+      textCacheKey = '';
+      selectedEffect = 'snow';
+      selectedFontKey = 'dandi';
+      fontStepIdx = 1;
+      speedStepIdx = 2;
+      lastNonZeroSpeedIdx = 2;
+      homeSoundMuted = false;
+      lastFrameTime = 0;
+      try { $('textBodyInput').value = ''; } catch (_) {}
+      hideDraftRestoreBar();
+      refreshHomeBadges();
+      refreshEffectUI();
+      refreshPreviewUI();
+      if (currentView === 'gallery') renderGalleryGrid();
+      draftDelete();
+      clearDraftMirror();
+    }
+
+    $('btnResetDraft').addEventListener('click', () => {
+      const btn = $('btnResetDraft');
+      if (btn.dataset.armed === '1') {
+        resetAllContent();
+        showToast('새로 만들 준비가 됐어요. 사진부터 다시 골라 주세요!', '🧹', 3200);
+        return;
+      }
+      armDraftResetButton();
+    });
 
     function formatTimeMMSS(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -1256,6 +1742,7 @@
         refreshHomeBadges();
         syncSavedMusicPlayback(false);
         startAnimLoop();
+        if (name === 'home') scheduleDraftSave();   // 확인을 마치고 홈으로 나올 때마다 임시 저장
       } else if (name === 'preview') {
         animStartTime = performance.now();
         refreshPreviewUI();
@@ -1278,6 +1765,8 @@
         }
         stopAnimLoop();
         stopLiveAudio();
+        writeDraftMirror();   // 앱 전환 직전에 작은 설정은 바로 남긴다
+        saveDraftNow();       // 사진·음악 파일까지 바로 저장 (모바일 뒤로 가기 대비)
       } else if (!isExporting && isCanvasVisible()) {
         startAnimLoop();
         syncSavedMusicPlayback(false);
@@ -1291,6 +1780,8 @@
     });
 
     window.addEventListener('pagehide', () => {
+      writeDraftMirror();   // 뒤로 가기·탭 닫기 직전 설정을 동기로 남긴다
+      saveDraftNow();       // 사진·음악 파일까지 마지막 저장
       stopAnimLoop();
       stopLiveAudio();
       clearExportMemory();
@@ -1790,6 +2281,7 @@
             st.endSec = rg.end;
             if (currentView === 'music') refreshSegmentCardUI();
             else if (currentView === 'preview') refreshPreviewUI();
+            scheduleDraftSave();   // 실제 곡 길이가 확인되면 그 값도 함께 저장
           }
           applySeek();
         };
@@ -2000,20 +2492,7 @@
         const img = new Image();
         img.onload = () => {
           URL.revokeObjectURL(url);
-          const c = document.createElement('canvas');
-          c.width = WIDTH; c.height = HEIGHT;
-          const g = c.getContext('2d', { alpha: false });
-          const cRatio = WIDTH / HEIGHT;
-          const iRatio = img.naturalWidth / img.naturalHeight;
-          let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-          if (iRatio > cRatio) { sw = img.naturalHeight * cRatio; sx = (img.naturalWidth - sw) / 2; }
-          else { sh = img.naturalWidth / cRatio; sy = (img.naturalHeight - sh) / 2; }
-          g.drawImage(img, sx, sy, sw, sh, 0, 0, WIDTH, HEIGHT);
-
-          const tc = document.createElement('canvas');
-          tc.width = 180; tc.height = 240;
-          tc.getContext('2d', { alpha: false }).drawImage(c, 0, 0, WIDTH, HEIGHT, 0, 0, 180, 240);
-          resolve({ canvas: c, thumbUrl: tc.toDataURL('image/jpeg', 0.72) });
+          resolve(makePhotoItemFromImage(img));
         };
         img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
         img.src = url;
@@ -2132,6 +2611,7 @@
       textCacheKey = '';
       updateTextPresetUI('custom');
       showToast('문구를 지웠어요.', '🗑️');
+      scheduleDraftSave();
     });
     $('btnTextBack').addEventListener('click', () => showView('home'));
     $('btnTextConfirm').addEventListener('click', () => {
@@ -2464,6 +2944,7 @@
         selectedEffect = b.dataset.effect;
         lastFrameTime = 0;
         refreshEffectUI();
+        scheduleDraftSave();
       });
     });
     $('btnEffectConfirm').addEventListener('click', () => showView('home'));
@@ -2563,6 +3044,7 @@
       if (currentView === 'preview') refreshPreviewUI();
       if (homeSoundMuted) stopLiveAudio();
       else syncSavedMusicPlayback(true);
+      scheduleDraftSave();
     }
     $('btnToggleHomeSound').addEventListener('click', toggleSound);
     $('btnTogglePreviewSound').addEventListener('click', toggleSound);
@@ -2573,6 +3055,7 @@
         textCacheKey = '';
         lastFrameTime = 0;
         refreshPreviewUI();
+        scheduleDraftSave();
         const opt = FONT_OPTIONS[selectedFontKey];
         if (document.fonts && document.fonts.load) {
           try { await document.fonts.load(`${opt.weight} 36px "${opt.loadFamily}"`); textCacheKey = ''; } catch (_) {}
@@ -2582,17 +3065,17 @@
 
     $('btnFontSmaller').addEventListener('click', () => {
       fontStepIdx = Math.max(0, fontStepIdx - 1);
-      textCacheKey = ''; lastFrameTime = 0; refreshPreviewUI();
+      textCacheKey = ''; lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
     });
     $('btnFontLarger').addEventListener('click', () => {
       fontStepIdx = Math.min(4, fontStepIdx + 1);
-      textCacheKey = ''; lastFrameTime = 0; refreshPreviewUI();
+      textCacheKey = ''; lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
     });
 
     $('btnSpeedSlower').addEventListener('click', () => {
       speedStepIdx = Math.max(0, speedStepIdx - 1);
       if (speedStepIdx > 0) lastNonZeroSpeedIdx = speedStepIdx;
-      lastFrameTime = 0; refreshPreviewUI();
+      lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
     });
     $('btnSpeedFaster').addEventListener('click', () => {
       speedStepIdx = Math.min(5, speedStepIdx + 1);
@@ -3189,13 +3672,16 @@
     window.addEventListener('unhandledrejection', (e) => notifyRuntimeError(e && e.reason));
 
     // ===== 초기화 =====
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       buildDefaultBackground();
       initParticles();
+      // 30분 안에 나갔다 들어왔으면 사진·음악·문구·설정을 그대로 되살린다
+      const restored = await restoreDraftOnStart();
       refreshHomeBadges();
       refreshEffectUI();
       refreshPreviewUI();
       startAnimLoop();
+      if (restored) showDraftRestoredNotice();
     });
   </script>
 </body>
