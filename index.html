@@ -3675,12 +3675,12 @@
     window.addEventListener('load', async () => {
       buildDefaultBackground();
       initParticles();
+      startAnimLoop();          // 복원을 기다리지 않고 배경부터 그려 둔다 (첫 화면이 비지 않게)
       // 30분 안에 나갔다 들어왔으면 사진·음악·문구·설정을 그대로 되살린다
       const restored = await restoreDraftOnStart();
       refreshHomeBadges();
       refreshEffectUI();
       refreshPreviewUI();
-      startAnimLoop();
       if (restored) showDraftRestoredNotice();
     });
   </script>
