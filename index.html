@@ -3941,7 +3941,10 @@
       updatePanZoomCardUI();
       updateSeekUI(previewPaused ? pausedElapsed : Math.max(0, (performance.now() - animStartTime) / 1000));
 
-      $('shortExportDurText').textContent = `${formatKoreanDurationShort(getShortExportDurationSec())} 글자길이 저장`;
+      const hasText = Boolean(savedTextBody.trim() || savedTextName.trim());
+      const shortDurSec = getShortExportDurationSec();
+      const shortLabel = hasText ? '글자길이' : '사진길이';
+      $('shortExportDurText').textContent = `${formatKoreanDurationShort(shortDurSec)} ${shortLabel} 저장`;
 
       const fullBtn = $('btnStartExportFull');
       if (!hasMusic) {
