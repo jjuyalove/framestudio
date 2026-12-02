@@ -1015,7 +1015,7 @@
     // ===== 4가지 웹폰트 설정 =====
     const FONT_OPTIONS = {
       dandi:   { label: '단디체',   family: '"Dandi", "Nanum Myeongjo", serif', loadFamily: 'Dandi', weight: '700', sizeScale: 1.0,  lineRatio: 1.75 },
-      dongle:  { label: '동글동글', family: '"Dongle", "Pretendard", sans-serif', loadFamily: 'Dongle', weight: '700', sizeScale: 1.32, lineRatio: 1.38 },
+      dongle:  { label: '동글동글', family: '"Dongle", "Pretendard", sans-serif', loadFamily: 'Dongle', weight: '700', sizeScale: 1.32, lineRatio: 1.38, latinScale: 0.82 },
       ocarina: { label: '손글씨체', family: '"SchoolSafetyOcarina", "Pretendard", cursive, sans-serif', loadFamily: 'SchoolSafetyOcarina', weight: '400', sizeScale: 1.04, lineRatio: 1.70 },
       bawi:    { label: '정묵바위', family: '"Jeongmeokbawi", "Nanum Myeongjo", serif', loadFamily: 'Jeongmeokbawi', weight: '400', sizeScale: 1.08, lineRatio: 1.70 }
     };
@@ -2132,6 +2132,54 @@
       textCacheKey = '';
     }
 
+    // 줄 하나를 캔버스에 그린다. (동글동글체는 영문·숫자가 한글보다 훨씬 커서
+    //  같이 쓰면 글자마다 크기가 달라 보인다 → 영문·숫자만 0.82배로 그려 높이를 맞춘다)
+    function splitLatinRuns(line, latinScale, basePx) {
+      const runs = [];
+      let cur = '';
+      let curLatin = null;
+      const isLatin = (ch) => /[A-Za-z0-9]/.test(ch);
+      for (const ch of line) {
+        const latin = isLatin(ch);
+        if (curLatin === null) { curLatin = latin; cur = ch; continue; }
+        if (latin === curLatin) { cur += ch; continue; }
+        runs.push({ text: cur, size: curLatin ? Math.round(basePx * latinScale) : basePx });
+        cur = ch; curLatin = latin;
+      }
+      if (cur) runs.push({ text: cur, size: curLatin ? Math.round(basePx * latinScale) : basePx });
+      return runs;
+    }
+
+    function paintTextLine(g, line, centerX, y, basePx, opt, mode) {
+      const scale = Number(opt.latinScale) || 1;
+      const draw = (text, x, size) => {
+        g.font = `${opt.weight} ${size}px ${opt.family}`;
+        if (mode === 'stroke') g.strokeText(text, x, y);
+        else g.fillText(text, x, y);
+      };
+      if (scale === 1) {
+        g.textAlign = 'center';
+        g.font = `${opt.weight} ${basePx}px ${opt.family}`;
+        if (mode === 'stroke') g.strokeText(line, centerX, y);
+        else g.fillText(line, centerX, y);
+        return g.measureText(line).width;
+      }
+      const runs = splitLatinRuns(line, scale, basePx);
+      let total = 0;
+      runs.forEach((r) => {
+        g.font = `${opt.weight} ${r.size}px ${opt.family}`;
+        r.w = g.measureText(r.text).width;
+        total += r.w;
+      });
+      g.textAlign = 'left';
+      let x = centerX - total / 2;
+      runs.forEach((r) => {
+        draw(r.text, x, r.size);
+        x += r.w;
+      });
+      return total;
+    }
+
     function ensureTextCache(bodyText) {
       const opt = FONT_OPTIONS[selectedFontKey] || FONT_OPTIONS.dandi;
       const basePx = FONT_SIZE_STEPS[fontStepIdx];
@@ -2161,28 +2209,26 @@
       requestTextFontSlices(bodyText, opt, scaledFont);
 
       // 줄마다 따로 그려 둔다 → 줄별로 투명도를 다르게 줘서 위아래 끝에서 서서히 사라지게 한다.
-      lines.forEach((line) => {
+      textLineWidths = lines.map((line, idx) => {
         const c = document.createElement('canvas');
         c.width = WIDTH;
         c.height = lineH + TEXT_LINE_PAD * 2;
         const g = c.getContext('2d');
-        g.font = `${opt.weight} ${scaledFont}px ${opt.family}`;
-        g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.lineJoin = 'round';
-        if (line) {
-          const y = TEXT_LINE_PAD + lineH / 2;
-          g.shadowColor = 'rgba(0,0,0,0.75)';
-          g.shadowBlur = 8;
-          g.shadowOffsetY = 2;
-          g.lineWidth = 3;
-          g.strokeStyle = 'rgba(0,0,0,0.85)';
-          g.strokeText(line, WIDTH / 2, y);
-          g.shadowColor = 'transparent';
-          g.fillStyle = '#FFFFFF';
-          g.fillText(line, WIDTH / 2, y);
-        }
+        if (!line) { textLineCanvases.push(c); return 0; }
+        const y = TEXT_LINE_PAD + lineH / 2;
+        g.shadowColor = 'rgba(0,0,0,0.75)';
+        g.shadowBlur = 8;
+        g.shadowOffsetY = 2;
+        g.lineWidth = 3;
+        g.strokeStyle = 'rgba(0,0,0,0.85)';
+        const w = paintTextLine(g, line, WIDTH / 2, y, scaledFont, opt, 'stroke');
+        g.shadowColor = 'transparent';
+        g.fillStyle = '#FFFFFF';
+        paintTextLine(g, line, WIDTH / 2, y, scaledFont, opt, 'fill');
         textLineCanvases.push(c);
+        return w;
       });
 
       // 멈춤(가운데 고정)일 때 쓰는 한 장짜리 캐시도 같은 그림으로 만든다.
