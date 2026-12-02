@@ -616,10 +616,12 @@
 
           <!-- 3. 음악 -->
           <button type="button" id="btnOpenMusic"
-            class="home-card rounded-[24px] py-3 px-2 flex flex-col items-center justify-center gap-1 text-center">
-            <svg class="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]" aria-hidden="true"><use href="#char-music" /></svg>
+            class="home-card rounded-[24px] py-3 px-2 flex flex-col items-center justify-center gap-1 text-center min-w-0 overflow-hidden">
+            <svg class="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] shrink-0" aria-hidden="true"><use href="#char-music" /></svg>
             <span class="text-xl font-black text-slate-800">3. 음악</span>
-            <span id="badgeMusic" class="text-xs font-extrabold text-amber-700 bg-amber-50 px-3 py-0.5 rounded-full">음악 없음</span>
+            <span class="max-w-[120px] sm:max-w-[140px] px-2 py-0.5 rounded-full bg-amber-50">
+              <span id="badgeMusic" class="block text-xs font-extrabold text-amber-700 truncate">음악 없음</span>
+            </span>
           </button>
 
           <!-- 4. 효과 -->
