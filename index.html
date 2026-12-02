@@ -2822,10 +2822,15 @@
     });
 
     window.addEventListener('pointerdown', () => {
-      if (!pendingGestureResume) return;
-      const fn = pendingGestureResume;
-      pendingGestureResume = null;
-      try { fn(); } catch (_) {}
+      if (pendingGestureResume) {
+        const fn = pendingGestureResume;
+        pendingGestureResume = null;
+        try { fn(); } catch (_) {}
+        return;
+      }
+      if (!isAudioPlaying && shouldPlayLiveAudio()) {
+        syncLiveAudioForView();
+      }
     }, { passive: true });
 
     function decodeAudioSafe(audioCtx, arrayBuffer) {
@@ -4868,6 +4873,7 @@
       refreshPhotoSecUI();
       refreshPreviewUI();
       if (restored) showDraftRestoredNotice();
+      syncLiveAudioForView();
     });
   </script>
 </body>
