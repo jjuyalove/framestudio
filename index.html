@@ -2208,6 +2208,18 @@
       syncLiveAudioForView();
     }
 
+    function resumeFromAppReturn() {
+      if (isExporting || document.hidden) return;
+      lastFrameTime = 0;
+      previewScrollLastNow = performance.now();
+      if (currentView === 'preview') {
+        layoutPreviewCanvas();
+        requestAnimationFrame(layoutPreviewCanvas);
+      }
+      if (isCanvasVisible()) startAnimLoop();
+      syncLiveAudioForView();
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (isExporting) {
@@ -2221,13 +2233,12 @@
         stopLiveAudio();
         writeDraftMirror();   // 앱 전환 직전에 작은 설정은 바로 남긴다
         saveDraftNow();       // 사진·음악 파일까지 바로 저장 (모바일 뒤로 가기 대비)
-      } else if (!isExporting) {
-        if (isCanvasVisible()) startAnimLoop();
-        lastFrameTime = 0;
-        // 돌아왔을 때는 보고 있는 화면과 같은 자리에서 소리를 다시 맞춘다
-        syncLiveAudioForView();
+      } else {
+        resumeFromAppReturn();
       }
     });
+    window.addEventListener('pageshow', resumeFromAppReturn);
+    window.addEventListener('focus', resumeFromAppReturn);
 
     // 화면 회전/창 크기 변경처럼 캔버스가 흔들릴 때 한 프레임 다시 그리기
     function relayoutAfterResize() {
