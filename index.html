@@ -586,19 +586,6 @@
           </div>
 
           <div class="absolute right-3 flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnToggleHomeSound" aria-label="배경 음악 켜기/끄기"
-              class="hidden w-9 h-9 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 active:scale-95 items-center justify-center shrink-0">
-              <svg id="homeSoundSvgOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-              </svg>
-              <svg id="homeSoundSvgOff" class="hidden w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <line x1="22" y1="9" x2="16" y2="15" />
-                <line x1="16" y1="9" x2="22" y2="15" />
-              </svg>
-            </button>
             <button type="button" id="btnResetDraft" aria-label="새로 만들기" title="새로 만들기"
               class="w-9 h-9 rounded-xl bg-[#F5C24B] border border-amber-500 text-amber-950 text-[22px] leading-none font-black active:scale-95 flex items-center justify-center shadow-sm shrink-0">
               ＋
@@ -2199,12 +2186,13 @@
         layoutPreviewCanvas();       // 위: 영상 / 아래: 메뉴로 칸을 나눈다
         requestAnimationFrame(layoutPreviewCanvas);
         startAnimLoop();
+        stopLiveAudio();             // 이전 세션 잔여음 완전 정지 후 0초부터 시작
       } else {
         if (name === 'gallery') refreshPhotoSecUI();
         stopAnimLoop();
+        stopLiveAudio();             // 미리보기를 벗어나면 소리 즉시 정지
       }
 
-      // 음악은 '미리보기에서 재생 중'일 때만 소리가 난다 → 화면을 나가면 확실히 멈춘다
       syncLiveAudioForView();
     }
 
@@ -3187,12 +3175,12 @@
 
     // 음악을 틀지, 지금 화면을 기준으로 한 가지 규칙으로만 정한다.
     //  · 미리보기에서 재생 중일 때만 소리가 난다 (돌려보기를 멈추거나 화면을 나가면 끈다)
+    //  · 미리보기에서 재생 중일 때만 소리가 난다 (미리보기를 나갈 땐 즉시 멈춤)
     //  · 3.음악 화면에서는 '듣기'를 누른 동안만 들린다
-    //  · 음소거·저장 중·백그라운드에서는 언제나 끈다
+    //  · 홈 화면·음소거·저장 중·백그라운드에서는 언제나 끈다
     function shouldPlayLiveAudio() {
       if (isExporting || document.hidden || homeSoundMuted) return false;
       if (!savedMusic || savedMusic.mode === 'none') return false;
-      if (currentView === 'home') return true;
       if (currentView === 'preview') return !previewPaused;
       if (currentView === 'music') return musicListenIntent;
       return false;
@@ -3211,13 +3199,14 @@
         if (isAudioPlaying || currentPlay) stopLiveAudio();
         return;
       }
-      if (isAudioPlaying && currentPlay) return;
       if (currentView === 'preview') {
-        playStreamFrom(savedMusic, true, previewElapsedNow());
+        if (!isAudioPlaying || !currentPlay) {
+          playStreamFrom(savedMusic, true, previewElapsedNow());
+        }
       } else if (currentView === 'music') {
-        playStreamFrom(draftMusic, true);
-      } else if (currentView === 'home') {
-        playStreamFrom(savedMusic, true);
+        if (!isAudioPlaying || !currentPlay) {
+          playStreamFrom(draftMusic, true);
+        }
       }
     }
 
@@ -3901,15 +3890,17 @@
       if (savedMusic.mode === 'none') {
         $('badgeMusic').textContent = '음악 없음';
         $('btnOpenMusic').classList.remove('has-value');
-        $('btnToggleHomeSound').classList.add('hidden');
+        if ($('btnToggleHomeSound')) $('btnToggleHomeSound').classList.add('hidden');
       } else {
         const name = savedMusic.mode === 'builtin' ? BUILTIN_TRACKS[savedMusic.builtinIdx].name : (savedMusic.customName || '내 음악');
         $('badgeMusic').textContent = name;
         $('btnOpenMusic').classList.add('has-value');
-        $('btnToggleHomeSound').classList.remove('hidden');
-        $('btnToggleHomeSound').classList.add('flex');
-        if ($('homeSoundSvgOn')) $('homeSoundSvgOn').classList.toggle('hidden', homeSoundMuted);
-        if ($('homeSoundSvgOff')) $('homeSoundSvgOff').classList.toggle('hidden', !homeSoundMuted);
+        if ($('btnToggleHomeSound')) {
+          $('btnToggleHomeSound').classList.remove('hidden');
+          $('btnToggleHomeSound').classList.add('flex');
+          if ($('homeSoundSvgOn')) $('homeSoundSvgOn').classList.toggle('hidden', homeSoundMuted);
+          if ($('homeSoundSvgOff')) $('homeSoundSvgOff').classList.toggle('hidden', !homeSoundMuted);
+        }
       }
 
       $('badgeEffect').textContent = effectsLabel();
@@ -4335,7 +4326,7 @@
       }
       scheduleDraftSave();
     }
-    $('btnToggleHomeSound').addEventListener('click', toggleSound);
+    if ($('btnToggleHomeSound')) $('btnToggleHomeSound').addEventListener('click', toggleSound);
     $('btnTogglePreviewSound').addEventListener('click', toggleSound);
 
     document.querySelectorAll('.preview-font-btn').forEach((b) => {
