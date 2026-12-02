@@ -361,9 +361,164 @@
       #previewSoundLabel { display: none; }
       #btnTogglePreviewSound { min-width: 34px; }
     }
+
+    /* 캐릭터 부드러운 둥실 모션 */
+    @keyframes beanFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bean-float {
+      animation: beanFloat 2.4s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
+
+  <!-- 공용 복슬복슬 폼폼 먼지 캐릭터 5종 SVG 심볼 (모바일 GPU 경량화: 단일 필터 1겹 적용) -->
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="pom-fuzz" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="1" seed="7" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+
+      <radialGradient id="grad-pom-yellow" cx="42%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="#FDE047"/>
+        <stop offset="72%" stop-color="#FACC15"/>
+        <stop offset="100%" stop-color="#F59E0B"/>
+      </radialGradient>
+      <radialGradient id="grad-pom-orange" cx="42%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="#FDBA74"/>
+        <stop offset="72%" stop-color="#FB923C"/>
+        <stop offset="100%" stop-color="#F97316"/>
+      </radialGradient>
+      <radialGradient id="grad-pom-pink" cx="42%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="#FBCFE8"/>
+        <stop offset="70%" stop-color="#FDA4AF"/>
+        <stop offset="100%" stop-color="#FB7185"/>
+      </radialGradient>
+      <radialGradient id="grad-pom-blue" cx="42%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="#93C5FD"/>
+        <stop offset="72%" stop-color="#60A5FA"/>
+        <stop offset="100%" stop-color="#3B82F6"/>
+      </radialGradient>
+      <radialGradient id="grad-pom-green" cx="42%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="#BEF264"/>
+        <stop offset="72%" stop-color="#84CC16"/>
+        <stop offset="100%" stop-color="#65A30D"/>
+      </radialGradient>
+
+      <!-- 0. 노란 슬레이트 캐릭터 -->
+      <symbol id="char-clapper" viewBox="0 0 120 120">
+        <ellipse cx="56" cy="108" rx="28" ry="6" fill="#E2E8F0"/>
+        <path d="M46 90 Q46 102 38 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M66 90 Q66 102 74 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M18 28 L27 32 M25 18 L32 25 M36 13 L39 22" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M28 68 Q16 64 15 52" stroke="#3F342F" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        <circle cx="15" cy="51" r="4.5" fill="#3F342F"/>
+        <circle cx="56" cy="60" r="31.5" fill="url(#grad-pom-yellow)" filter="url(#pom-fuzz)"/>
+        <circle cx="48" cy="55" r="3.6" fill="#3F342F"/>
+        <path d="M68 51 L61 54.5 L68 58" stroke="#3F342F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M51 63 Q57 62 63 63 C62 72, 52 72, 51 63 Z" fill="#3F342F"/>
+        <path d="M53.5 68.5 Q57 66 60.5 68.5 Q57 71.5 53.5 68.5 Z" fill="#EF6C66"/>
+        <g transform="translate(68, 52)">
+          <rect x="0" y="13" width="34" height="24" rx="4" fill="#3F342F"/>
+          <polygon points="14,19 14,31 24,25" fill="#FFFFFF"/>
+          <g transform="rotate(-16 2 13)">
+            <rect x="0" y="4" width="34" height="9" rx="2.5" fill="#3F342F"/>
+            <path d="M6 4 L11 13 M15 4 L20 13 M24 4 L29 13" stroke="#FFFFFF" stroke-width="3.2"/>
+          </g>
+        </g>
+        <circle cx="76" cy="88" r="4.5" fill="#3F342F"/>
+      </symbol>
+
+      <!-- 1. 주황 카메라 캐릭터 -->
+      <symbol id="char-gallery" viewBox="0 0 120 120">
+        <ellipse cx="56" cy="108" rx="28" ry="6" fill="#E2E8F0"/>
+        <path d="M46 90 Q46 102 38 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M66 90 Q66 102 74 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M84 19 L89 12 M90 27 L98 22 M93 36 L102 34" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="55" cy="60" r="31.5" fill="url(#grad-pom-orange)" filter="url(#pom-fuzz)"/>
+        <circle cx="48" cy="54" r="3.6" fill="#3F342F"/>
+        <circle cx="65" cy="52" r="3.6" fill="#3F342F"/>
+        <path d="M53 60 Q58.5 59 64 60 C63 69, 54 69, 53 60 Z" fill="#3F342F"/>
+        <path d="M55.5 65.5 Q58.5 63.5 61.5 65.5 Q58.5 68 55.5 65.5 Z" fill="#EF6C66"/>
+        <g transform="translate(61, 61) rotate(-5)">
+          <rect x="0" y="6" width="38" height="27" rx="6" fill="#3F342F"/>
+          <path d="M10 6 L14 1 H24 L28 6 Z" fill="#3F342F"/>
+          <circle cx="20" cy="19.5" r="9.5" fill="#FFFFFF"/>
+          <circle cx="20" cy="19.5" r="6.5" fill="#60A5FA"/>
+          <circle cx="17.5" cy="17" r="2" fill="#FFFFFF"/>
+          <circle cx="31" cy="12" r="2.2" fill="#FFFFFF"/>
+        </g>
+        <path d="M40 76 Q48 83 59 80" stroke="#3F342F" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        <circle cx="60" cy="80" r="4.5" fill="#3F342F"/>
+        <circle cx="98" cy="76" r="4.2" fill="#3F342F"/>
+      </symbol>
+
+      <!-- 2. 핑크 하트 캐릭터 -->
+      <symbol id="char-text" viewBox="0 0 120 120">
+        <ellipse cx="56" cy="108" rx="28" ry="6" fill="#E2E8F0"/>
+        <path d="M46 90 Q46 102 38 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M66 90 Q66 102 74 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M84 31 C84 31, 72 22, 72 15 C72 11.2, 75 8.5, 78.5 8.5 C81 8.5, 83 10, 84 12 C85 10, 87 8.5, 89.5 8.5 C93 8.5, 96 11.2, 96 15 C96 22, 84 31, 84 31 Z" fill="#FB7185" stroke="#E11D48" stroke-width="1.5"/>
+        <path d="M97 44 C97 44, 89.5 38.5, 89.5 34 C89.5 31.6, 91.4 30, 93.6 30 C95.2 30, 96.4 31, 97 32.2 C97.6 31, 98.8 30, 100.4 30 C102.6 30, 104.5 31.6, 104.5 34 C104.5 38.5, 97 44, 97 44 Z" fill="#F43F5E"/>
+        <path d="M30 70 Q18 68 16 58" stroke="#3F342F" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        <circle cx="16" cy="57" r="4.5" fill="#3F342F"/>
+        <path d="M82 68 Q94 64 96 52" stroke="#3F342F" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        <circle cx="96" cy="51" r="4.5" fill="#3F342F"/>
+        <circle cx="56" cy="60" r="31.5" fill="url(#grad-pom-pink)" filter="url(#pom-fuzz)"/>
+        <path d="M40 54 Q46 46 52 54" stroke="#3F342F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M62 52 Q68 44 74 52" stroke="#3F342F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M51 60 Q58 59 65 60 C64 71, 52 71, 51 60 Z" fill="#3F342F"/>
+        <path d="M54 66.5 Q58 63.5 62 66.5 Q58 70 54 66.5 Z" fill="#F472B6"/>
+      </symbol>
+
+      <!-- 3. 파란 헤드폰 캐릭터 -->
+      <symbol id="char-music" viewBox="0 0 120 120">
+        <ellipse cx="56" cy="108" rx="28" ry="6" fill="#E2E8F0"/>
+        <path d="M46 90 Q46 102 38 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M66 90 Q66 102 74 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M92 31 V16 L106 13 V27" stroke="#3F342F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="89" cy="31" r="3.6" fill="#3F342F"/>
+        <circle cx="103" cy="27" r="3.6" fill="#3F342F"/>
+        <path d="M106 46 V34 L112 37" stroke="#3F342F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="103.5" cy="46" r="3.2" fill="#3F342F"/>
+        <path d="M24 58 C24 22, 88 22, 88 58" stroke="#3F342F" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="56" cy="62" r="30.5" fill="url(#grad-pom-blue)" filter="url(#pom-fuzz)"/>
+        <ellipse cx="24" cy="61" rx="7" ry="13" transform="rotate(-8 24 61)" fill="#3F342F"/>
+        <ellipse cx="27" cy="61" rx="3.5" ry="10" transform="rotate(-8 27 61)" fill="#FFFFFF"/>
+        <ellipse cx="88" cy="61" rx="7" ry="13" transform="rotate(8 88 61)" fill="#3F342F"/>
+        <ellipse cx="85" cy="61" rx="3.5" ry="10" transform="rotate(8 85 61)" fill="#FFFFFF"/>
+        <path d="M42 58 Q46 64 50 58" stroke="#3F342F" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        <path d="M62 58 Q66 64 70 58" stroke="#3F342F" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        <path d="M51 67 Q56 73 61 67" stroke="#3F342F" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M27 77 Q26 86 35 86" stroke="#3F342F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M85 77 Q86 86 77 86" stroke="#3F342F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      </symbol>
+
+      <!-- 4. 초록 반짝이 캐릭터 -->
+      <symbol id="char-effect" viewBox="0 0 120 120">
+        <ellipse cx="56" cy="108" rx="28" ry="6" fill="#E2E8F0"/>
+        <path d="M46 90 Q46 102 38 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M66 90 Q66 102 74 104" stroke="#3F342F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M90 14 L93 22 L101 25 L93 28 L90 36 L87 28 L79 25 L87 22 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M101 35 L103 40 L108 42 L103 44 L101 49 L99 44 L94 42 L99 40 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M23 20 L25 26 L31 28 L25 30 L23 36 L21 30 L15 28 L21 26 Z" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M30 70 Q18 66 17 55" stroke="#3F342F" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        <circle cx="17" cy="54" r="4.5" fill="#3F342F"/>
+        <path d="M82 70 Q94 66 95 55" stroke="#3F342F" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        <circle cx="95" cy="54" r="4.5" fill="#3F342F"/>
+        <circle cx="56" cy="60" r="31.5" fill="url(#grad-pom-green)" filter="url(#pom-fuzz)"/>
+        <circle cx="46" cy="54" r="3.6" fill="#3F342F"/>
+        <circle cx="66" cy="54" r="3.6" fill="#3F342F"/>
+        <ellipse cx="38" cy="61" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.55"/>
+        <ellipse cx="74" cy="61" rx="3.8" ry="2.2" fill="#FB7185" opacity="0.55"/>
+        <path d="M50 61 Q56 60 62 61 C61 71, 51 71, 50 61 Z" fill="#3F342F"/>
+        <path d="M52.5 67 Q56 64.5 59.5 67 Q56 70 52.5 67 Z" fill="#EF6C66"/>
+      </symbol>
+    </defs>
+  </svg>
 
   <!-- 상단 토스트 알림 (alert 미사용) -->
   <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] hidden items-center gap-2 bg-[#1E293B] text-white text-base font-extrabold px-5 py-3 rounded-2xl shadow-2xl max-w-[90vw]">
@@ -422,7 +577,9 @@
         <!-- 임시 저장 복원 안내 (30분 안에 다시 들어왔을 때만 보인다) -->
         <div class="bg-white rounded-[22px] px-4 py-2.5 shadow-lg border-2 border-amber-100 flex items-center justify-between">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl shrink-0">🎬</span>
+            <span class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center shrink-0">
+              <svg class="w-11 h-11 shrink-0" aria-hidden="true"><use href="#char-clapper" /></svg>
+            </span>
             <div class="min-w-0">
               <h1 class="text-2xl font-black text-slate-800 leading-tight tracking-tight">
                 <span class="warm-underline">프레임</span>공방
@@ -451,33 +608,33 @@
         <div class="grid grid-cols-2 gap-3">
           <!-- 1. 갤러리 -->
           <div id="btnOpenGallery" role="button" tabindex="0"
-            class="home-card relative overflow-hidden rounded-[24px] py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer">
+            class="home-card relative overflow-hidden rounded-[24px] py-3 px-2 flex flex-col items-center justify-center gap-1 text-center cursor-pointer">
             <input type="file" id="galleryInputHome" accept="image/*" multiple class="native-file-overlay" aria-label="갤러리에서 사진 선택" />
-            <span class="text-4xl">📷</span>
+            <svg class="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]" aria-hidden="true"><use href="#char-gallery" /></svg>
             <span class="text-xl font-black text-slate-800">1. 갤러리</span>
             <span id="badgeGallery" class="text-xs font-extrabold text-blue-600 bg-blue-50 px-3 py-0.5 rounded-full">사진 선택</span>
           </div>
 
           <!-- 2. 문구 -->
           <button type="button" id="btnOpenText"
-            class="home-card rounded-[24px] py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center">
-            <span class="text-4xl">💌</span>
+            class="home-card rounded-[24px] py-3 px-2 flex flex-col items-center justify-center gap-1 text-center">
+            <svg class="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]" aria-hidden="true"><use href="#char-text" /></svg>
             <span class="text-xl font-black text-slate-800">2. 문구</span>
             <span id="badgeText" class="text-xs font-extrabold text-rose-600 bg-rose-50 px-3 py-0.5 rounded-full">글 없음</span>
           </button>
 
           <!-- 3. 음악 -->
           <button type="button" id="btnOpenMusic"
-            class="home-card rounded-[24px] py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center">
-            <span class="text-4xl">🎵</span>
+            class="home-card rounded-[24px] py-3 px-2 flex flex-col items-center justify-center gap-1 text-center">
+            <svg class="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]" aria-hidden="true"><use href="#char-music" /></svg>
             <span class="text-xl font-black text-slate-800">3. 음악</span>
             <span id="badgeMusic" class="text-xs font-extrabold text-amber-700 bg-amber-50 px-3 py-0.5 rounded-full">음악 없음</span>
           </button>
 
           <!-- 4. 효과 -->
           <button type="button" id="btnOpenEffect"
-            class="home-card rounded-[24px] py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 text-center">
-            <span class="text-4xl">✨</span>
+            class="home-card rounded-[24px] py-3 px-2 flex flex-col items-center justify-center gap-1 text-center">
+            <svg class="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]" aria-hidden="true"><use href="#char-effect" /></svg>
             <span class="text-xl font-black text-slate-800">4. 효과</span>
             <span id="badgeEffect" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-0.5 rounded-full">하얀 눈</span>
           </button>
@@ -817,10 +974,10 @@
         </div>
       </div>
 
-      <!-- ② 영상 미리보기 — 왼쪽 아래 크게하기 · 오른쪽 아래 재생시간 -->
+      <!-- ② 영상 미리보기 — 왼쪽 아래 크게하기/작게보기 · 오른쪽 아래 재생시간 -->
       <div id="previewStage" class="relative flex-1 min-h-0 w-full">
         <button type="button" id="btnPreviewExpand"
-          class="absolute left-2.5 bottom-2.5 z-20 px-3.5 py-2.5 rounded-2xl bg-[#F5C24B] active:scale-95 text-amber-950 text-[15px] font-black shadow-lg whitespace-nowrap">
+          class="absolute left-2.5 bottom-2.5 z-30 px-3.5 py-2.5 rounded-2xl bg-[#F5C24B] active:scale-95 text-amber-950 text-[15px] font-black shadow-lg whitespace-nowrap">
           ⛶ 크게하기
         </button>
         <div id="previewTimerBadge"
@@ -831,16 +988,6 @@
 
       <!-- ③ 아래 메뉴 — 영상 화면을 터치하면 통째로 숨는다 (다시 터치하면 보인다) -->
       <div id="previewLower" class="shrink-0 flex flex-col">
-
-      <!-- ③-1 시간 선택 시크바 — 원하는 시간을 누르거나 끌어 바로 그 장면을 본다 -->
-      <div id="previewSeekRow" class="shrink-0 px-2.5 pt-1 pb-0.5">
-        <div class="flex items-center gap-2 bg-white/95 rounded-2xl px-2.5 py-0.5 shadow">
-          <span id="previewSeekNow" class="text-[12px] font-black text-amber-700 tabular-nums shrink-0">00:00</span>
-          <input type="range" id="previewSeek" class="pm-range flex-1 min-w-0"
-            min="0" max="15" step="0.1" value="0" aria-label="미리보기 시간 선택" />
-          <span id="previewSeekTotal" class="text-[12px] font-black text-slate-400 tabular-nums shrink-0">00:15</span>
-        </div>
-      </div>
 
       <!-- ③-2 2분할 큰 글씨 메뉴 (글꼴 · 크기 · 움직임 · 위치 · 어둡기 · 사진움직임) -->
       <div id="previewMenuBar"
@@ -857,25 +1004,35 @@
         <!-- 2분할 표: 한 줄에 두 칸씩, 큰 글씨 -->
         <div class="grid grid-cols-2 gap-1">
           <!-- 글자 크기 -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span class="text-[15px] font-black text-slate-800 whitespace-nowrap">🔤 크기</span>
-            <div class="flex-1 min-w-0"></div>
-            <button type="button" id="btnFontSmaller" aria-label="글자 작게"
-              class="shrink-0 w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-lg font-black flex items-center justify-center">－</button>
-            <button type="button" id="btnFontLarger" aria-label="글자 크게"
-              class="shrink-0 w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-lg font-black flex items-center justify-center">＋</button>
+          <div class="min-w-0 flex items-center justify-between gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">🔤 크기</span>
+              <div id="fontStepDots" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btnFontSmaller" aria-label="글자 작게"
+                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-lg font-black flex items-center justify-center transition-colors">－</button>
+              <button type="button" id="btnFontLarger" aria-label="글자 크게"
+                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-lg font-black flex items-center justify-center transition-colors">＋</button>
+            </div>
           </div>
 
           <!-- 글자 움직임 (속도 조절 + 시작/멈춤) -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span id="speedLabel" class="text-[15px] font-black text-slate-800 whitespace-nowrap">⚡ 움직임</span>
-            <div class="flex-1 min-w-0"></div>
-            <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
-              class="shrink-0 w-7 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-base font-black flex items-center justify-center">－</button>
-            <button type="button" id="btnSpeedToggleBadge"
-              class="shrink-0 px-1 py-1.5 rounded-lg text-[11px] font-black border-2 active:scale-95 transition whitespace-nowrap bg-amber-50 text-amber-800 border-amber-400">⏸</button>
-            <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
-              class="shrink-0 w-7 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-base font-black flex items-center justify-center">＋</button>
+          <div class="min-w-0 flex items-center justify-between gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center gap-1">
+                <span id="speedLabel" class="text-[14px] font-black text-slate-800 whitespace-nowrap">⚡ 움직임</span>
+                <button type="button" id="btnSpeedToggleBadge"
+                  class="shrink-0 px-1 py-0.5 rounded-md text-[10px] font-black border active:scale-95 transition whitespace-nowrap bg-amber-50 text-amber-800 border-amber-400">⏸</button>
+              </div>
+              <div id="speedStepDots" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
+                class="w-7 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-base font-black flex items-center justify-center transition-colors">－</button>
+              <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
+                class="w-7 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-base font-black flex items-center justify-center transition-colors">＋</button>
+            </div>
           </div>
 
           <!-- 글자 위치 (위 여백 20% 고정 · 아래 여백만 조절) -->
@@ -895,11 +1052,12 @@
             <span id="overlayValue" class="shrink-0 w-8 text-right text-[13px] font-black text-amber-700 tabular-nums">15%</span>
           </div>
 
-          <!-- 사진움직임(팬앤줌) — 모든 사진에 한 번에 켜기/끄기 -->
-          <div id="panZoomCard" class="hidden col-span-2 min-w-0 flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span class="flex-1 min-w-0 text-[14px] font-black text-slate-800 whitespace-nowrap">🔍 사진움직임</span>
+          <!-- 사진움직임(팬앤줌) — 버튼 하나로 바로 켜기/끄기 -->
+          <div id="panZoomCard" class="hidden col-span-2">
             <button type="button" id="btnPanZoomToggle" aria-pressed="true"
-              class="shrink-0 px-4 py-1.5 rounded-lg bg-emerald-500 border-2 border-emerald-700 text-white text-[13px] font-black active:scale-95 whitespace-nowrap">켜짐</button>
+              class="w-full py-1.5 px-3 rounded-xl bg-emerald-500 border-2 border-emerald-700 text-white text-[14px] font-black active:scale-[0.98] whitespace-nowrap">
+              🔍 팬앤줌
+            </button>
           </div>
         </div>
 
@@ -907,7 +1065,7 @@
         <div class="grid grid-cols-2 gap-1">
           <button type="button" id="btnStartExportShort"
             class="py-2 px-2 rounded-[16px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
-            <span class="text-lg">🎬</span>
+            <svg class="w-7 h-7 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
             <div class="text-left min-w-0">
               <span id="shortExportDurText" class="block text-[16px] font-black leading-tight whitespace-nowrap">15초 저장</span>
             </div>
@@ -924,18 +1082,15 @@
       </div>
       </div>
 
-      <!-- 전체화면에서만 보이는 되돌리기 버튼 -->
-      <button type="button" id="btnPreviewExitFull"
-        class="hidden absolute top-3 right-3 z-40 px-3 py-2 rounded-2xl bg-black/65 active:scale-95 text-white text-[14px] font-black shadow">
-        ⤡ 작게 보기
-      </button>
-
-      <!-- ✏️ 글자편집 — 화면 이동 없이 이름·문구만 바로 고치는 간편 팝업 -->
-      <div id="previewQuickEditSheet" class="hidden absolute inset-0 z-40 bg-black/55 items-end p-3">
-        <div class="w-full bg-[#F6F7F9] rounded-[26px] p-3.5 shadow-2xl space-y-2.5 border-2 border-white">
-          <div class="flex items-center justify-between">
-            <h3 class="text-lg font-black text-slate-800">✏️ 문구 바로 고치기</h3>
-            <button type="button" id="btnCloseQuickEdit" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 text-sm font-black">닫기</button>
+      <!-- ✏️ 글자편집 — 화면 이동 없이 이름·문구만 바로 고치는 간편 팝업 (키패드 올라와도 상단 적용 버튼 보임) -->
+      <div id="previewQuickEditSheet" class="hidden absolute inset-0 z-50 bg-black/60 items-start justify-center pt-5 p-3">
+        <div class="w-full max-w-sm max-h-[82vh] overflow-y-auto bg-[#F6F7F9] rounded-[26px] p-4 shadow-2xl space-y-2.5 border-2 border-white">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <h3 class="text-base font-black text-slate-800">✏️ 문구 바로 고치기</h3>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnCloseQuickEdit" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-black active:scale-95">닫기</button>
+              <button type="button" id="btnApplyQuickEditTop" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FBC246] to-[#F59E0B] active:scale-95 text-white text-sm font-black shadow">적용</button>
+            </div>
           </div>
           <input type="text" id="quickEditName"
             class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-slate-200 focus:border-amber-400 outline-none text-base text-slate-800"
@@ -956,7 +1111,9 @@
          ========================================================= -->
     <div id="view-saving" class="hidden absolute inset-0 z-40 bg-[#F6F7F9] flex-col items-center justify-center p-6 text-center">
       <div class="w-full max-w-sm bg-white rounded-[30px] p-6 shadow-xl space-y-5">
-        <div class="text-5xl">🎬</div>
+        <div class="flex justify-center">
+          <svg class="w-24 h-24 animate-bean-float" aria-hidden="true"><use href="#char-clapper" /></svg>
+        </div>
         <div class="space-y-2">
           <h2 class="text-2xl font-black text-slate-800"><span class="warm-underline">영상 만드는 중</span></h2>
         </div>
@@ -1076,9 +1233,9 @@
       return { top, bottom, fade, fadeInEnd: bottom - fade, fadeOutStart: top + fade, height: bottom - top };
     }
 
-    // 키프레임(올라가는 글자)은 위·아래 10% 고정
+    // 글자 위치 슬라이더(위 20% 고정 · 아래 여백 조절)를 움직일 때도 동일하게 적용
     function getTextBandPx() {
-      return makeTextBand(SCROLL_TOP_MARGIN_PCT, SCROLL_BOTTOM_MARGIN_PCT);
+      return makeTextBand(TEXT_TOP_MARGIN_PCT, textBottomMarginPct);
     }
 
     // 멈춤(고정) 상태에서 '📍 글자 위치' 슬라이더가 정하는 자리
@@ -1259,19 +1416,8 @@
       complete: $('view-complete')
     };
 
-    // ===== 토스트 알림 =====
-    let toastTimer = null;
-    function showToast(msg, icon = '✨', durationMs = 2200) {
-      $('toastIcon').textContent = icon;
-      $('toastMessage').textContent = msg;
-      $('toastBox').classList.remove('hidden');
-      $('toastBox').classList.add('flex');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        $('toastBox').classList.add('hidden');
-        $('toastBox').classList.remove('flex');
-      }, durationMs);
-    }
+    // ===== 토스트 알림 (사용자 지시로 팝업 전부 비활성화) =====
+    function showToast() { return; }
 
     // ===== 임시 저장(IndexedDB) — 뒤로 나갔다 다시 들어와도 30분 동안 작업 내용 유지 =====
     //  · 바꿀 때마다(잠깐 쉬면) + 화면을 벗어날 때(visibilitychange·pagehide) 저장
@@ -2974,6 +3120,7 @@
     function shouldPlayLiveAudio() {
       if (isExporting || document.hidden || homeSoundMuted) return false;
       if (!savedMusic || savedMusic.mode === 'none') return false;
+      if (currentView === 'home') return true;
       if (currentView === 'preview') return !previewPaused;
       if (currentView === 'music') return musicListenIntent;
       return false;
@@ -2997,6 +3144,8 @@
         playStreamFrom(savedMusic, true, previewElapsedNow());
       } else if (currentView === 'music') {
         playStreamFrom(draftMusic, true);
+      } else if (currentView === 'home') {
+        playStreamFrom(savedMusic, true);
       }
     }
 
@@ -3812,8 +3961,10 @@
       previewFullscreen = !!on;
       $('previewTopBar').classList.toggle('hidden', previewFullscreen);
       $('previewLower').classList.toggle('hidden', previewFullscreen || previewMenuHidden);
-      $('btnPreviewExitFull').classList.toggle('hidden', !previewFullscreen);
-      $('btnPreviewExpand').classList.toggle('hidden', previewFullscreen);
+      const expandBtn = $('btnPreviewExpand');
+      if (expandBtn) {
+        expandBtn.textContent = previewFullscreen ? '⤡ 작게보기' : '⛶ 크게하기';
+      }
       requestAnimationFrame(() => {
         layoutPreviewCanvas();
         lastFrameTime = 0;
@@ -3826,7 +3977,6 @@
       const lower = $('previewLower');
       if (!lower) return;
       lower.classList.toggle('hidden', previewMenuHidden || previewFullscreen);
-      $('btnPreviewExpand').classList.toggle('hidden', previewFullscreen);
       layoutPreviewCanvas();
       requestAnimationFrame(layoutPreviewCanvas);
       lastFrameTime = 0;
@@ -3893,12 +4043,12 @@
       card.classList.toggle('hidden', selectedImages.length === 0);
       const btn = $('btnPanZoomToggle');
       if (!btn) return;
-      btn.textContent = panZoomAll ? '켜짐' : '꺼짐';
+      btn.textContent = '🔍 팬앤줌';
       btn.setAttribute('aria-pressed', panZoomAll ? 'true' : 'false');
-      btn.setAttribute('aria-label', `사진움직임(팬앤줌) ${panZoomAll ? '끄기' : '켜기'}`);
+      btn.setAttribute('aria-label', `팬앤줌 ${panZoomAll ? '끄기' : '켜기'}`);
       btn.className = panZoomAll
-        ? 'shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 border-2 border-emerald-700 text-white text-[12px] font-black active:scale-95 whitespace-nowrap'
-        : 'shrink-0 px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 text-slate-500 text-[12px] font-black active:scale-95 whitespace-nowrap';
+        ? 'w-full py-1.5 px-3 rounded-xl bg-emerald-500 border-2 border-emerald-700 text-white text-[14px] font-black active:scale-[0.98] whitespace-nowrap'
+        : 'w-full py-1.5 px-3 rounded-xl bg-slate-100 border-2 border-slate-300 text-slate-500 text-[14px] font-black active:scale-[0.98] whitespace-nowrap';
     }
 
     function setPanZoomAll(on) {
@@ -3957,12 +4107,7 @@
       lastFrameTime = 0;
     }
 
-    $('btnPreviewText').addEventListener('click', openQuickEditSheet);
-    $('btnCloseQuickEdit').addEventListener('click', closeQuickEditSheet);
-    $('previewQuickEditSheet').addEventListener('click', (e) => {
-      if (e.target === $('previewQuickEditSheet')) closeQuickEditSheet();
-    });
-    $('btnApplyQuickEdit').addEventListener('click', () => {
+    function applyQuickEdit() {
       savedTextBody = $('quickEditBody').value;
       savedTextName = $('quickEditName').value.trim();
       savedTextPreset = savedTextBody.trim() ? 'custom' : '';
@@ -3972,10 +4117,20 @@
       if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, true);
       refreshHomeBadges();
       scheduleDraftSave();
-      showToast('문구를 바꿨어요!', '✏️', 1500);
+    }
+
+    $('btnPreviewText').addEventListener('click', openQuickEditSheet);
+    $('btnCloseQuickEdit').addEventListener('click', closeQuickEditSheet);
+    $('btnApplyQuickEdit').addEventListener('click', applyQuickEdit);
+    if ($('btnApplyQuickEditTop')) $('btnApplyQuickEditTop').addEventListener('click', applyQuickEdit);
+    $('quickEditName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('quickEditBody').focus();
+      }
     });
 
-    $('btnPreviewExpand').addEventListener('click', () => setPreviewFullscreen(true));
+    $('btnPreviewExpand').addEventListener('click', () => setPreviewFullscreen(!previewFullscreen));
 
     // 미리보기 영상을 톡 치면 아래 메뉴가 사라지고, 다시 치면 나타난다
     $('previewStage').addEventListener('click', (e) => {
@@ -3983,7 +4138,6 @@
       if (e.target.closest('button') || e.target.closest('input')) return;
       togglePreviewMenu();
     });
-    $('btnPreviewExitFull').addEventListener('click', () => setPreviewFullscreen(false));
     $('btnSpeedToggleBadge').addEventListener('click', () => setPreviewPaused(!previewPaused));
 
     // ===== ⏱ 미리보기 시간 선택(시크바) =====
@@ -4071,24 +4225,54 @@
       });
     });
 
+    function flashStepBtn(btn) {
+      if (!btn) return;
+      btn.classList.add('!bg-amber-300', '!border-amber-600', '!text-amber-950');
+      clearTimeout(btn._flashTimer);
+      btn._flashTimer = setTimeout(() => {
+        btn.classList.remove('!bg-amber-300', '!border-amber-600', '!text-amber-950');
+      }, 180);
+    }
+
     $('btnFontSmaller').addEventListener('click', () => {
+      flashStepBtn($('btnFontSmaller'));
       fontStepIdx = Math.max(0, fontStepIdx - 1);
-      textCacheKey = ''; lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
+      textCacheKey = '';
+      refreshPreviewUI();
+      scheduleDraftSave();
     });
     $('btnFontLarger').addEventListener('click', () => {
+      flashStepBtn($('btnFontLarger'));
       fontStepIdx = Math.min(4, fontStepIdx + 1);
-      textCacheKey = ''; lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
+      textCacheKey = '';
+      refreshPreviewUI();
+      scheduleDraftSave();
     });
 
-    $('btnSpeedSlower').addEventListener('click', () => {
-      speedStepIdx = Math.max(0, speedStepIdx - 1);
+    function changeSpeedStep(nextIdx) {
+      const clamped = Math.max(0, Math.min(5, nextIdx));
+      if (clamped === speedStepIdx) return;
+      const oldSpeed = SPEED_STEPS[speedStepIdx];
+      const newSpeed = SPEED_STEPS[clamped];
+      if (!previewPaused && oldSpeed > 0 && newSpeed > 0) {
+        const now = performance.now();
+        const oldElapsed = (now - animStartTime) / 1000;
+        const newElapsed = oldElapsed * (oldSpeed / newSpeed);
+        animStartTime = now - newElapsed * 1000;
+      }
+      speedStepIdx = clamped;
       if (speedStepIdx > 0) lastNonZeroSpeedIdx = speedStepIdx;
-      lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
+      refreshPreviewUI();
+      scheduleDraftSave();
+    }
+
+    $('btnSpeedSlower').addEventListener('click', () => {
+      flashStepBtn($('btnSpeedSlower'));
+      changeSpeedStep(speedStepIdx - 1);
     });
     $('btnSpeedFaster').addEventListener('click', () => {
-      speedStepIdx = Math.min(5, speedStepIdx + 1);
-      if (speedStepIdx > 0) lastNonZeroSpeedIdx = speedStepIdx;
-      lastFrameTime = 0; refreshPreviewUI(); scheduleDraftSave();
+      flashStepBtn($('btnSpeedFaster'));
+      changeSpeedStep(speedStepIdx + 1);
     });
 
     // 저장용 오디오 버퍼: 내 음악 → 내장 음악(여러 경로) → 내장 멜로디 순서로 시도
