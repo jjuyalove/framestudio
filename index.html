@@ -800,18 +800,18 @@
     <div id="view-preview" class="hidden absolute inset-0 z-30 flex-col">
 
       <!-- ① 상단 바: 뒤로 · 글자편집 (영상은 이 줄 아래에 따로 보인다) -->
-      <div id="previewTopBar" class="shrink-0 flex items-center justify-between gap-1 px-2 pt-2 pb-1.5">
+      <div id="previewTopBar" class="shrink-0 flex items-center justify-between gap-1 px-2 pt-1.5 pb-1">
         <div class="flex items-center gap-1.5 min-w-0">
           <button type="button" id="btnPreviewBack"
-            class="px-3 py-2 rounded-2xl bg-white active:scale-95 text-slate-800 text-[14px] font-black shadow whitespace-nowrap">
+            class="px-3 py-1.5 rounded-2xl bg-white active:scale-95 text-slate-800 text-[14px] font-black shadow whitespace-nowrap">
             ◀ 뒤로
           </button>
           <button type="button" id="btnPreviewText"
-            class="px-2.5 py-2 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[14px] font-black shadow whitespace-nowrap">
+            class="px-2.5 py-1.5 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[14px] font-black shadow whitespace-nowrap">
             ✏️ 글자편집
           </button>
           <button type="button" id="btnTogglePreviewSound"
-            class="hidden px-2 py-2 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[14px] font-black shadow items-center gap-1 whitespace-nowrap">
+            class="hidden px-2 py-1.5 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[14px] font-black shadow items-center gap-1 whitespace-nowrap">
             <span id="previewSoundIcon">🔊</span><span id="previewSoundLabel">소리</span>
           </button>
         </div>
@@ -833,8 +833,8 @@
       <div id="previewLower" class="shrink-0 flex flex-col">
 
       <!-- ③-1 시간 선택 시크바 — 원하는 시간을 누르거나 끌어 바로 그 장면을 본다 -->
-      <div id="previewSeekRow" class="shrink-0 px-2.5 pt-1.5 pb-1">
-        <div class="flex items-center gap-2 bg-white/95 rounded-2xl px-2.5 py-1 shadow">
+      <div id="previewSeekRow" class="shrink-0 px-2.5 pt-1 pb-0.5">
+        <div class="flex items-center gap-2 bg-white/95 rounded-2xl px-2.5 py-0.5 shadow">
           <span id="previewSeekNow" class="text-[12px] font-black text-amber-700 tabular-nums shrink-0">00:00</span>
           <input type="range" id="previewSeek" class="pm-range flex-1 min-w-0"
             min="0" max="15" step="0.1" value="0" aria-label="미리보기 시간 선택" />
@@ -844,20 +844,20 @@
 
       <!-- ③-2 2분할 큰 글씨 메뉴 (글꼴 · 크기 · 움직임 · 위치 · 어둡기 · 사진움직임) -->
       <div id="previewMenuBar"
-        class="bg-white rounded-t-[22px] px-2 pt-1.5 pb-2 shadow-[0_-6px_20px_rgba(15,23,42,0.18)] border-t-2 border-amber-200 space-y-1.5">
+        class="bg-white rounded-t-[22px] px-2 pt-1 pb-1.5 shadow-[0_-6px_20px_rgba(15,23,42,0.18)] border-t-2 border-amber-200 space-y-1">
 
         <!-- 글꼴 4종 -->
         <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" data-font="dandi" class="preview-font-btn preview-font-chip selected py-2 px-1 rounded-xl text-[15px] font-dandi whitespace-nowrap">단디체</button>
-          <button type="button" data-font="dongle" class="preview-font-btn preview-font-chip py-2 px-1 rounded-xl text-[17px] leading-none font-dongle whitespace-nowrap">동글동글</button>
-          <button type="button" data-font="ocarina" class="preview-font-btn preview-font-chip py-2 px-1 rounded-xl text-[15px] font-ocarina whitespace-nowrap">손글씨</button>
-          <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-2 px-1 rounded-xl text-[15px] font-bawi whitespace-nowrap">정묵바위</button>
+          <button type="button" data-font="dandi" class="preview-font-btn preview-font-chip selected py-1.5 px-1 rounded-xl text-[15px] font-dandi whitespace-nowrap">단디체</button>
+          <button type="button" data-font="dongle" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[17px] leading-none font-dongle whitespace-nowrap">동글동글</button>
+          <button type="button" data-font="ocarina" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[15px] font-ocarina whitespace-nowrap">손글씨</button>
+          <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[15px] font-bawi whitespace-nowrap">정묵바위</button>
         </div>
 
         <!-- 2분할 표: 한 줄에 두 칸씩, 큰 글씨 -->
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-2 gap-1">
           <!-- 글자 크기 -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
             <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">🔤 크기</span>
             <div class="flex-1 min-w-0"></div>
             <button type="button" id="btnFontSmaller" aria-label="글자 작게"
@@ -867,7 +867,7 @@
           </div>
 
           <!-- 글자 움직임 (속도 조절 + 시작/멈춤) -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
             <span id="speedLabel" class="text-[14px] font-black text-slate-800 whitespace-nowrap">⚡ 움직임</span>
             <div class="flex-1 min-w-0"></div>
             <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
@@ -879,7 +879,7 @@
           </div>
 
           <!-- 글자 위치 (위 여백 20% 고정 · 아래 여백만 조절) -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
             <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">📍 위치</span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
@@ -888,7 +888,7 @@
           </div>
 
           <!-- 배경 어둡기 (글자 가독성) -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
             <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">🌗 어둡기</span>
             <input type="range" id="sliderOverlay" class="pm-range flex-1 min-w-0"
               min="0" max="70" step="1" value="15" aria-label="배경 어둡기 (투명도)" />
@@ -896,7 +896,7 @@
           </div>
 
           <!-- 사진움직임(팬앤줌) — 모든 사진에 한 번에 켜기/끄기 -->
-          <div id="panZoomCard" class="hidden col-span-2 min-w-0 flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+          <div id="panZoomCard" class="hidden col-span-2 min-w-0 flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
             <span class="flex-1 min-w-0 text-[14px] font-black text-slate-800 whitespace-nowrap">🔍 사진움직임</span>
             <button type="button" id="btnPanZoomToggle" aria-pressed="true"
               class="shrink-0 px-4 py-1.5 rounded-lg bg-emerald-500 border-2 border-emerald-700 text-white text-[13px] font-black active:scale-95 whitespace-nowrap">켜짐</button>
@@ -904,9 +904,9 @@
         </div>
 
         <!-- 저장 2종 -->
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-2 gap-1">
           <button type="button" id="btnStartExportShort"
-            class="py-2.5 px-2 rounded-[16px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
+            class="py-2 px-2 rounded-[16px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
             <span class="text-lg">🎬</span>
             <div class="text-left min-w-0">
               <span id="shortExportDurText" class="block text-[16px] font-black leading-tight whitespace-nowrap">15초 저장</span>
@@ -914,7 +914,7 @@
           </button>
 
           <button type="button" id="btnStartExportFull" disabled
-            class="py-2.5 px-2 rounded-[16px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed">
+            class="py-2 px-2 rounded-[16px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed">
             <span id="fullExportIcon" class="text-lg opacity-50">🎧</span>
             <div class="text-left min-w-0">
               <span id="fullExportDurText" class="block text-[16px] font-black leading-tight whitespace-nowrap">음악 없음</span>
