@@ -1036,7 +1036,7 @@
       <div id="previewStage" class="relative flex-1 min-h-0 w-full touch-none select-none">
         <button type="button" id="btnPreviewExpand"
           class="absolute left-2.5 bottom-2.5 z-30 px-3.5 py-2.5 rounded-2xl bg-[#F5C24B] active:scale-95 text-amber-950 text-[15px] font-black shadow-lg whitespace-nowrap">
-          ⛶ 크게하기
+          크게하기
         </button>
         <div class="absolute right-2.5 bottom-2.5 z-30 flex flex-col items-end gap-1.5">
           <button type="button" id="btnPreviewPlayback" aria-label="미리보기 재생 또는 일시정지"
@@ -4194,7 +4194,7 @@
       $('previewLower').classList.toggle('hidden', previewFullscreen || previewMenuHidden);
       const expandBtn = $('btnPreviewExpand');
       if (expandBtn) {
-        expandBtn.textContent = previewFullscreen ? '⤡ 작게보기' : '⛶ 크게하기';
+        expandBtn.textContent = previewFullscreen ? '작게보기' : '크게하기';
       }
       requestAnimationFrame(() => {
         layoutPreviewCanvas();
