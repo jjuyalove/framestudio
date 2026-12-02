@@ -1041,43 +1041,43 @@
           <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[14px] font-bawi whitespace-nowrap">정묵바위</button>
         </div>
 
-        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 · 위치 (스마트폰 시스템 글자 크기 무시 고정 px) -->
-        <div class="grid grid-cols-3 gap-1.5">
-          <!-- 글자크기 -->
-          <div class="min-w-0 flex items-center justify-between gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
-            <div class="min-w-0 flex flex-col gap-0.5">
-              <span class="text-[13px] leading-tight font-black text-slate-800 whitespace-nowrap">글자크기</span>
-              <div id="fontStepDots" class="flex items-center gap-0.5"></div>
+        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 · 글자위치 (3줄로 널찍하고 시원하게 구성) -->
+        <div class="space-y-1.5">
+          <!-- 1줄: 글자크기 -->
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">글자크기</span>
+              <div id="fontStepDots" class="flex items-center gap-1"></div>
             </div>
-            <div class="flex items-center gap-0.5 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" id="btnFontSmaller" aria-label="글자 작게"
-                class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[15px] font-black flex items-center justify-center transition-colors">－</button>
+                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[18px] font-black flex items-center justify-center transition-colors">－</button>
               <button type="button" id="btnFontLarger" aria-label="글자 크게"
-                class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[15px] font-black flex items-center justify-center transition-colors">＋</button>
+                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[18px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
 
-          <!-- 글자속도 -->
-          <div class="min-w-0 flex items-center justify-between gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
-            <div class="min-w-0 flex flex-col gap-0.5">
-              <span id="speedLabel" class="text-[13px] leading-tight font-black text-slate-800 whitespace-nowrap">글자속도</span>
-              <div id="speedStepDots" class="flex items-center gap-0.5"></div>
+          <!-- 2줄: 글자속도 -->
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
+            <div class="flex items-center gap-2">
+              <span id="speedLabel" class="text-[14px] font-black text-slate-800 whitespace-nowrap">글자속도</span>
+              <div id="speedStepDots" class="flex items-center gap-1"></div>
             </div>
-            <div class="flex items-center gap-0.5 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
-                class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[15px] font-black flex items-center justify-center transition-colors">－</button>
+                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[18px] font-black flex items-center justify-center transition-colors">－</button>
               <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
-                class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[15px] font-black flex items-center justify-center transition-colors">＋</button>
+                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[18px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
 
-          <!-- 글자 위치 -->
-          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
-            <span class="text-[13px] leading-tight font-black text-slate-800 whitespace-nowrap">위치</span>
+          <!-- 3줄: 글자위치 -->
+          <div class="flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
+            <span class="text-[14px] font-black text-slate-800 whitespace-nowrap shrink-0">글자위치</span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
               aria-label="글자 위치 여백" />
-            <span id="bottomMarginValue" class="shrink-0 w-7 text-right text-[12px] font-black text-amber-700 tabular-nums">20%</span>
+            <span id="bottomMarginValue" class="shrink-0 w-8 text-right text-[13px] font-black text-amber-700 tabular-nums">20%</span>
           </div>
         </div>
 
@@ -2106,27 +2106,28 @@
       rafId = null;
       // 재생/미리보기 화면이 아니거나, 탭이 뒤로 가 있거나, 저장 중이면 루프를 완전히 멈춘다. (발열·배터리)
       if (isExporting || document.hidden || !isCanvasVisible()) return;
-      // 키프레임으로 멉춘 상태: 같은 화면을 다시 그리지 않고 한 장만 그려 둔다.
-      if (currentView === 'preview' && previewPaused) {
-        drawPreviewFrameAt(pausedElapsed, true);
-        return;
-      }
+      // 키프레임으로 멈춘 상태: 배경 애니메이션/효과/시간은 계속 돌고, 글자만 stillText 모드로 정지
       if (now - lastFrameTime >= FRAME_MS) {
         lastFrameTime = now;
-        if (currentView === 'preview' && !previewPaused) {
-          if (previewScrollLastNow > 0) {
-            const dtSec = Math.min(0.1, Math.max(0, (now - previewScrollLastNow) / 1000));
-            const spd = SPEED_STEPS[speedStepIdx];
-            if (spd > 0 && textLineCanvases.length) {
-              const scaledSpeed = spd * (HEIGHT / 1280);
-              const travelDist = Math.max(1, getTextTravelPx());
-              previewTextScrollPx = (previewTextScrollPx + dtSec * scaledSpeed) % travelDist;
+        if (currentView === 'preview') {
+          if (!previewPaused) {
+            if (previewScrollLastNow > 0) {
+              const dtSec = Math.min(0.1, Math.max(0, (now - previewScrollLastNow) / 1000));
+              const spd = SPEED_STEPS[speedStepIdx];
+              if (spd > 0 && textLineCanvases.length) {
+                const scaledSpeed = spd * (HEIGHT / 1280);
+                const travelDist = Math.max(1, getTextTravelPx());
+                previewTextScrollPx = (previewTextScrollPx + dtSec * scaledSpeed) % travelDist;
+              }
             }
+            previewScrollLastNow = now;
           }
-          previewScrollLastNow = now;
+          const elapsed = ((now - animStartTime) / 1000) % getPreviewTotalDurationSec();
+          drawPreviewFrameAt(previewPaused ? pausedElapsed : elapsed, previewPaused);
+        } else {
+          const elapsed = ((now - animStartTime) / 1000) % getPreviewTotalDurationSec();
+          drawPreviewFrameAt(elapsed, false);
         }
-        const elapsed = ((now - animStartTime) / 1000) % getPreviewTotalDurationSec();
-        drawPreviewFrameAt(elapsed, false);
       }
       rafId = requestAnimationFrame(animateLoop);
     }
@@ -4045,7 +4046,7 @@
       }
     }
 
-    // 키프레임 버튼: 미리보기 시작 ↔ 멈춤
+    // 키프레임 버튼: 글자 움직임 시작 ↔ 멈춤 (음악은 끄지 않고 계속 나온다)
     function setPreviewPaused(paused) {
       if (currentView !== 'preview') return;
       previewPaused = !!paused;
@@ -4053,15 +4054,12 @@
       if (previewPaused) {
         const totalDur = getPreviewTotalDurationSec();
         pausedElapsed = ((performance.now() - animStartTime) / 1000) % totalDur;
-        stopAnimLoop();
-        stopLiveAudio();
+        // 음악은 멈추지 않는다 (음악은 그대로 계속 흘러나옴)
         drawPreviewFrameAt(pausedElapsed, true);
       } else {
         animStartTime = performance.now() - pausedElapsed * 1000;
         previewScrollLastNow = performance.now();
         lastFrameTime = 0;
-        // 멈췄던 지점부터 이어서 들려 준다. (처음으로 되돌아가지 않게)
-        if (savedMusic.mode !== 'none' && !homeSoundMuted) playStreamFrom(savedMusic, true, pausedElapsed);
         startAnimLoop();
       }
       refreshPreviewUI();
@@ -4245,9 +4243,14 @@
     function toggleSound() {
       if (savedMusic.mode === 'none') return;
       homeSoundMuted = !homeSoundMuted;
+      liveAudio.muted = homeSoundMuted;
       refreshHomeBadges();
       if (currentView === 'preview') refreshPreviewUI();
-      syncLiveAudioForView();
+      if (!homeSoundMuted) {
+        syncLiveAudioForView();
+      } else {
+        try { liveAudio.pause(); } catch (_) {}
+      }
       scheduleDraftSave();
     }
     $('btnToggleHomeSound').addEventListener('click', toggleSound);
