@@ -576,15 +576,16 @@
           <button type="button" id="btnBannerOpenExternal" class="bg-white text-amber-800 px-2.5 py-1 rounded-xl font-black shrink-0">바로 열기</button>
         </div>
 
-        <!-- 상단 헤더: 왼쪽 배경없는 아이콘 · 가운데 제목 · 오른쪽 스피커 / 노란색 + -->
-        <div class="relative bg-white rounded-[22px] px-3.5 py-2.5 shadow-lg border-2 border-amber-100 flex items-center justify-between min-h-[64px]">
-          <svg class="w-11 h-11 shrink-0" aria-hidden="true"><use href="#char-clapper" /></svg>
+        <!-- 상단 헤더: 가운데 [캐릭터 + 프레임공방] · 오른쪽 스피커 / 노란색 + -->
+        <div class="relative bg-white rounded-[22px] px-3.5 py-2.5 shadow-lg border-2 border-amber-100 flex items-center justify-center min-h-[68px]">
+          <div class="flex items-center gap-1.5 pr-12 sm:pr-0">
+            <svg class="w-[52px] h-[52px] shrink-0" aria-hidden="true"><use href="#char-clapper" /></svg>
+            <h1 class="text-2xl font-black text-slate-800 leading-tight tracking-tight whitespace-nowrap">
+              <span class="warm-underline">프레임</span>공방
+            </h1>
+          </div>
 
-          <h1 class="absolute left-1/2 -translate-x-1/2 text-2xl font-black text-slate-800 leading-tight tracking-tight whitespace-nowrap pointer-events-none">
-            <span class="warm-underline">프레임</span>공방
-          </h1>
-
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="absolute right-3 flex items-center gap-1.5 shrink-0">
             <button type="button" id="btnToggleHomeSound" aria-label="배경 음악 켜기/끄기"
               class="hidden w-9 h-9 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 active:scale-95 items-center justify-center shrink-0">
               <svg id="homeSoundSvgOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
