@@ -3468,7 +3468,7 @@
       updatePanZoomCardUI();
       if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, true);
       scheduleDraftSave();
-      showToast(`사진 ${idx + 1} · 사진움직임 ${on ? '켜짐' : '꺼짐 (정지 구도)'}`, '🔍', 1500);
+      showToast(`사진 ${idx + 1} 사진움직임 ${on ? '켜짐' : '꺼짐'}`, '🔍', 1400);
     }
 
     $('sliderBottomMargin').addEventListener('input', (e) => setTextBottomMargin(e.target.value));
