@@ -1081,13 +1081,13 @@
           </div>
         </div>
 
-        <!-- 저장 2종 (사진길이 · 음악길이 명확히 표시) -->
+        <!-- 저장 2종 (글자길이 · 음악길이 명확히 표시) -->
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" id="btnStartExportShort"
             class="py-2 px-2 rounded-[16px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
             <svg class="w-6 h-6 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
             <div class="text-left min-w-0">
-              <span id="shortExportDurText" class="block text-[14px] font-black leading-tight whitespace-nowrap">8초 사진길이 저장</span>
+              <span id="shortExportDurText" class="block text-[14px] font-black leading-tight whitespace-nowrap">29초 글자길이 저장</span>
             </div>
           </button>
 
@@ -3941,7 +3941,7 @@
       updatePanZoomCardUI();
       updateSeekUI(previewPaused ? pausedElapsed : Math.max(0, (performance.now() - animStartTime) / 1000));
 
-      $('shortExportDurText').textContent = `${formatKoreanDurationShort(getShortExportDurationSec())} 사진길이 저장`;
+      $('shortExportDurText').textContent = `${formatKoreanDurationShort(getShortExportDurationSec())} 글자길이 저장`;
 
       const fullBtn = $('btnStartExportFull');
       if (!hasMusic) {
