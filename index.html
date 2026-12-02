@@ -1073,7 +1073,7 @@
           </div>
 
           <!-- 2줄: 글자속도 -->
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
+          <div id="speedControlRow" class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5 transition-opacity">
             <div class="flex items-center gap-2">
               <span id="speedLabel" class="text-[13px] font-black text-slate-800 whitespace-nowrap">글자속도</span>
               <div id="speedStepDots" class="flex items-center gap-1"></div>
@@ -4024,10 +4024,17 @@
         sDots.innerHTML = '';
         for (let i = 1; i <= 5; i++) {
           const s = document.createElement('span');
-          s.className = `w-2 h-2 rounded-full ${i <= speedStepIdx ? 'bg-amber-500' : 'bg-slate-200'}`;
+          s.className = `w-2 h-2 rounded-full ${(!previewPaused && i <= speedStepIdx) ? 'bg-amber-500' : 'bg-slate-200'}`;
           sDots.appendChild(s);
         }
       }
+      const speedRow = $('speedControlRow');
+      if (speedRow) {
+        speedRow.classList.toggle('opacity-40', previewPaused);
+        speedRow.classList.toggle('pointer-events-none', previewPaused);
+      }
+      if ($('btnSpeedSlower')) $('btnSpeedSlower').disabled = previewPaused;
+      if ($('btnSpeedFaster')) $('btnSpeedFaster').disabled = previewPaused;
       $('speedLabel').textContent = '글자속도';
 
       // 키프레임 — 멈춘 동안에도 글자 위치·여백선을 확인하며 고칠 수 있다.
@@ -4459,6 +4466,7 @@
     });
 
     function changeSpeedStep(nextIdx) {
+      if (previewPaused) return;
       const clamped = Math.max(0, Math.min(5, nextIdx));
       if (clamped === speedStepIdx) return;
       speedStepIdx = clamped;
