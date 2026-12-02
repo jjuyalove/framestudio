@@ -1233,7 +1233,7 @@
     // ===== 4가지 웹폰트 설정 =====
     const FONT_OPTIONS = {
       dandi:   { label: '단디체',   family: '"Dandi", "Nanum Myeongjo", serif', loadFamily: 'Dandi', weight: '700', sizeScale: 1.0,  lineRatio: 1.75 },
-      dongle:  { label: '동글동글', family: '"Dongle", "Pretendard", sans-serif', loadFamily: 'Dongle', weight: '700', sizeScale: 1.32, lineRatio: 1.38, latinScale: 0.88 },
+      dongle:  { label: '동글동글', family: '"Dongle", "Pretendard", sans-serif', loadFamily: 'Dongle', weight: '700', sizeScale: 1.32, lineRatio: 1.52, latinScale: 0.88 },
       ocarina: { label: '손글씨체', family: '"SchoolSafetyOcarina", "Pretendard", cursive, sans-serif', loadFamily: 'SchoolSafetyOcarina', weight: '400', sizeScale: 1.04, lineRatio: 1.70 },
       bawi:    { label: '정묵바위', family: '"Jeongmeokbawi", "Nanum Myeongjo", serif', loadFamily: 'Jeongmeokbawi', weight: '400', sizeScale: 1.08, lineRatio: 1.70 }
     };
@@ -2227,7 +2227,99 @@
       rafId = requestAnimationFrame(animateLoop);
     }
 
+    // ===== 폰 뒤로가기: 앱을 나가지 않고 이전 화면으로 =====
+    //  홈은 브라우저 첫 기록 그대로 두고, 서브 화면에 들어갈 때 기록을 한 칸 더 쌓는다.
+    //  뒤로가기가 오면 그 한 칸이 사라지므로(popstate) 화면만 되돌리고,
+    //  아직 서브 화면이면 한 칸을 다시 쌓아 다음 뒤로가기도 앱 안에서 처리한다.
+    let historyGuardActive = false;
+    let historyBackPending = false;   // 앱이 스스로 기록을 되돌리는 중 (그 popstate는 무시)
+    let historyBackTimer = null;
+
+    function pushHistoryGuard() {
+      if (historyGuardActive) return;
+      try {
+        history.pushState({ framestudio: 'view' }, '');
+        historyGuardActive = true;
+      } catch (_) {}
+    }
+
+    // 앱 안에서 홈으로 돌아올 때는 쌓아 둔 기록 한 칸을 조용히 되돌려 둔다
+    function releaseHistoryGuard() {
+      if (!historyGuardActive) return;
+      historyGuardActive = false;
+      historyBackPending = true;
+      clearTimeout(historyBackTimer);
+      historyBackTimer = setTimeout(() => { historyBackPending = false; }, 800);
+      try { history.back(); } catch (_) { historyBackPending = false; }
+    }
+
+    function syncHistoryForView(prevView, nextView) {
+      if (nextView !== 'home') {
+        pushHistoryGuard();
+        return;
+      }
+      if (prevView !== 'home') releaseHistoryGuard();
+    }
+
+    function isResetConfirmOpen() {
+      const m = $('resetConfirmModal');
+      return Boolean(m) && !m.classList.contains('hidden');
+    }
+
+    function closeResetConfirmModal() {
+      const m = $('resetConfirmModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // 뒤로가기로 돌아갈 화면 (null이면 홈이라 그대로 앱을 나가게 둔다)
+    function backTargetView() {
+      switch (currentView) {
+        case 'text':  return textReturnView === 'preview' ? 'preview' : 'home';
+        case 'music': return musicReturnView === 'preview' ? 'preview' : 'home';
+        case 'gallery':
+        case 'effect':
+        case 'preview':
+          return 'home';
+        case 'saving':
+        case 'complete':
+          return currentView;   // 저장 중·완성 화면은 실수로 사라지지 않게 그대로 둔다
+        default:
+          return null;
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      historyGuardActive = false;   // 브라우저 기록 한 칸이 사라졌다
+      if (historyBackPending) {     // 앱이 스스로 되돌린 기록 → 화면은 그대로 둔다
+        historyBackPending = false;
+        clearTimeout(historyBackTimer);
+        return;
+      }
+      // 1) 열려 있는 팝업부터 닫는다
+      if (isQuickEditOpen()) {
+        closeQuickEditSheet();
+        if (currentView !== 'home') pushHistoryGuard();
+        return;
+      }
+      if (isResetConfirmOpen()) {
+        closeResetConfirmModal();
+        if (currentView !== 'home') pushHistoryGuard();
+        return;
+      }
+      // 2) 서브 화면이면 이전 화면으로
+      const target = backTargetView();
+      if (!target) return;                 // 홈: 그대로 앱을 나간다
+      if (target === currentView) {        // 저장 중·완성 화면: 머무르고 기록만 다시 쌓는다
+        pushHistoryGuard();
+        return;
+      }
+      showView(target);
+    });
+
     function showView(name) {
+      const prevView = currentView;
       if (currentView === 'gallery' && name !== 'gallery') cancelGalleryDrag();
       if (name !== 'preview') closeQuickEditSheet();
       currentView = name;
@@ -2269,6 +2361,7 @@
         requestAnimationFrame(layoutPreviewCanvas);
         startAnimLoop();
         stopLiveAudio();             // 이전 세션 잔여음 완전 정지 후 0초부터 시작
+        preloadPreviewFonts();       // 4종 글꼴 조각을 미리 받아 글꼴 전환 깜빡임 줄이기
       } else {
         if (name === 'gallery') refreshPhotoSecUI();
         stopAnimLoop();
@@ -2276,6 +2369,7 @@
       }
 
       syncLiveAudioForView();
+      syncHistoryForView(prevView, name);
     }
 
     function resumeFromAppReturn() {
@@ -2504,7 +2598,41 @@
       if (!p || typeof p.then !== 'function') return;
       p.then(() => {
         if (key !== textFontRequestKey) return;
+        const ratio = captureTextScrollRatio();
         textCacheKey = '';          // 받아진 글꼴로 다시 그린다 (한 번만)
+        applyTextScrollRatio(ratio); // 줄 높이가 바뀌어도 글자 위치는 그대로
+        lastFrameTime = 0;
+        if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
+      }).catch(() => {});
+    }
+
+    // 미리보기에 들어올 때 4종 글꼴의 글자 조각을 미리 받아 둔다
+    //  구글 폰트는 한글을 조각(unicode-range)으로 나눠 주므로, 처음 바꾸는 순간에는
+    //  대체 글꼴로 한 번 그렸다가 다시 그리는 이중 렌더링이 생긴다 → 미리 받아 두어 줄인다.
+    let previewFontPreloadKey = '';
+    function preloadPreviewFonts() {
+      if (!document.fonts || typeof document.fonts.load !== 'function') return;
+      const text = `${savedTextBody} ${savedTextName}`.trim();
+      if (!text) return;
+      const basePx = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (Math.min(WIDTH, HEIGHT) / 720));
+      const key = `${text}|${basePx}`;
+      if (key === previewFontPreloadKey) return;
+      previewFontPreloadKey = key;
+      const jobs = Object.keys(FONT_OPTIONS).map((k) => {
+        const opt = FONT_OPTIONS[k];
+        const px = Math.round(basePx * opt.sizeScale);
+        try {
+          const req = document.fonts.load(`${opt.weight} ${px}px ${opt.family}`, text);
+          return (req && typeof req.catch === 'function') ? req.catch(() => {}) : Promise.resolve();
+        } catch (_) {
+          return Promise.resolve();
+        }
+      });
+      Promise.all(jobs).then(() => {
+        if (previewFontPreloadKey !== key) return;
+        const ratio = captureTextScrollRatio();
+        textCacheKey = '';           // 미리 받은 글꼴로 다시 그린다
+        applyTextScrollRatio(ratio);
         lastFrameTime = 0;
         if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
       }).catch(() => {});
@@ -2693,6 +2821,23 @@
     function getTextTravelPx() {
       if (!textLineCanvases.length || !textLineH) return 0;
       return getTextBandPx().height + (textLineCanvases.length - 1) * textLineH;
+    }
+
+    // ===== 글꼴·글자크기를 바꿔도 글자가 있던 자리를 유지 =====
+    //  글꼴/크기가 바뀌면 줄 높이·줄 수가 달라져 이동 거리(travel)가 변한다.
+    //  지금까지 흐른 위치를 비율로 기억했다가 새 거리에 맞춰 다시 잡아 준다.
+    //  (그대로 두면 글자가 갑자기 위아래로 튀거나 줄끼리 겹쳐 보인다)
+    function captureTextScrollRatio() {
+      const travel = getTextTravelPx();
+      if (!(travel > 0)) return null;
+      return Math.max(0, Math.min(1, previewTextScrollPx / travel));
+    }
+
+    function applyTextScrollRatio(ratio) {
+      if (ratio == null) return;
+      ensureTextCache(savedTextBody, savedTextName);
+      const travel = getTextTravelPx();
+      if (travel > 0) previewTextScrollPx = ratio * travel;
     }
 
     // 빛망울은 매 프레임 그라디언트를 새로 만들면 발열이 크다 → 한 번만 그려 두고 복사한다.
@@ -3631,7 +3776,9 @@
         });
         $('presetChoicesSection').classList.remove('hidden');
         $('directWriteSection').classList.add('hidden');
-        $('textConfirmFooter').classList.add('hidden');
+        // 주제를 펼친 상태에서도 아래 '확인'은 늘 보이게 둔다
+        //  (이름만 고쳐 바로 확인할 수 있도록 — 문구는 이미 적용된 것을 그대로 둔다)
+        $('textConfirmFooter').classList.remove('hidden');
       } else {
         $('presetChoicesSection').classList.add('hidden');
         $('directWriteSection').classList.remove('hidden');
@@ -3671,9 +3818,15 @@
     });
     $('btnTextBack').addEventListener('click', () => showView(textReturnView));
     $('btnTextConfirm').addEventListener('click', () => {
-      savedTextBody = $('textBodyInput').value;
+      // 주제(추천 문구)를 펼쳐 놓고 이름만 고친 경우에는 이미 적용된 문구를 지우지 않는다.
+      //  (직접 쓴 글이 남아 있다면 그 글이 지워지지 않게 그대로 저장한다)
+      const inCategoryMode = Boolean(draftTextPreset && TEXT_PRESETS[draftTextPreset]);
+      const typedBody = $('textBodyInput').value;
+      if (!inCategoryMode || typedBody !== savedTextBody) {
+        savedTextBody = typedBody;
+        savedTextPreset = savedTextBody.trim() ? 'custom' : '';
+      }
       savedTextName = $('textNameInput').value.trim();
-      savedTextPreset = savedTextBody.trim() ? 'custom' : '';
       textCacheKey = '';
       showView(textReturnView);
       const hasAny = savedTextBody.trim() || savedTextName;
@@ -4442,17 +4595,24 @@
 
     document.querySelectorAll('.preview-font-btn').forEach((b) => {
       b.addEventListener('click', async () => {
+        const scrollRatio = captureTextScrollRatio();   // 바꾸기 전 글자 위치(비율)
         selectedFontKey = b.dataset.font;
         textCacheKey = '';
         lastFrameTime = 0;
+        applyTextScrollRatio(scrollRatio);               // 줄 높이가 달라도 같은 자리에서
         refreshPreviewUI();
         scheduleDraftSave();
         const opt = FONT_OPTIONS[selectedFontKey];
-        if (document.fonts && document.fonts.load) {
+        if (opt && document.fonts && document.fonts.load) {
           try {
-            const px = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (WIDTH / 720) * opt.sizeScale);
-            await document.fonts.load(`${opt.weight} ${px}px ${opt.family}`, savedTextBody || '가');
+            const px = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (Math.min(WIDTH, HEIGHT) / 720) * opt.sizeScale);
+            const text = `${savedTextBody} ${savedTextName}`.trim();
+            await document.fonts.load(`${opt.weight} ${px}px ${opt.family}`, text || '가');
+            const ratio = captureTextScrollRatio();
             textCacheKey = '';
+            applyTextScrollRatio(ratio);
+            lastFrameTime = 0;
+            if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
           } catch (_) {}
         }
       });
@@ -4469,15 +4629,19 @@
 
     $('btnFontSmaller').addEventListener('click', () => {
       flashStepBtn($('btnFontSmaller'));
+      const scrollRatio = captureTextScrollRatio();
       fontStepIdx = Math.max(0, fontStepIdx - 1);
       textCacheKey = '';
+      applyTextScrollRatio(scrollRatio);
       refreshPreviewUI();
       scheduleDraftSave();
     });
     $('btnFontLarger').addEventListener('click', () => {
       flashStepBtn($('btnFontLarger'));
+      const scrollRatio = captureTextScrollRatio();
       fontStepIdx = Math.min(4, fontStepIdx + 1);
       textCacheKey = '';
+      applyTextScrollRatio(scrollRatio);
       refreshPreviewUI();
       scheduleDraftSave();
     });
