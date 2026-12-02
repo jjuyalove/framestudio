@@ -397,7 +397,7 @@
           </button>
           <button type="button" id="btnCopyUrlInApp"
             class="w-full py-3 rounded-2xl bg-amber-50 border-2 border-amber-300 active:scale-[0.98] text-amber-800 text-sm font-black">
-            📋 주소 복사하기 (안 열릴 때)
+            📋 주소 복사하기
           </button>
           <button type="button" id="btnDismissInAppModal"
             class="w-full py-2.5 rounded-2xl text-slate-400 text-sm font-bold">
@@ -424,7 +424,6 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl shrink-0">🎬</span>
             <div class="min-w-0">
-              <p class="text-[11px] font-extrabold text-slate-500 leading-tight truncate">어르신도 쉽게 만드는 사진 영상</p>
               <h1 class="text-2xl font-black text-slate-800 leading-tight tracking-tight">
                 <span class="warm-underline">프레임</span>공방
               </h1>
@@ -444,7 +443,6 @@
             <p class="text-xs font-black text-slate-800 leading-tight truncate"><span aria-hidden="true">💾</span> 방금 하던 작업을 불러왔어요</p>
             <button type="button" id="btnResetDraft" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-600 text-xs font-black active:scale-95">새로 만들기</button>
           </div>
-          <p id="draftRestoreDetail" class="text-[11px] font-bold text-emerald-700 leading-tight">사진 · 문구 · 음악 · 30분 동안 보관</p>
         </div>
       </div>
 
@@ -576,9 +574,9 @@
 
         <!-- 직접 입력 영역 -->
         <div id="directWriteSection" class="space-y-2">
-          <textarea id="textBodyInput" rows="6"
+            <textarea id="textBodyInput" rows="6"
             class="w-full p-4 rounded-3xl bg-white border-2 border-slate-200 focus:border-amber-400 outline-none text-lg leading-relaxed text-slate-800 resize-none shadow-sm"
-            placeholder="안부글을 직접 적어주세요.&#10;(비워두면 글자 없이 사진만 나와요)"></textarea>
+            placeholder="안부글을 직접 적어주세요"></textarea>
         </div>
       </div>
 
@@ -683,14 +681,13 @@
             <button type="button" id="btnSegModeFull"
               class="py-2.5 px-1 rounded-2xl border-2 text-sm font-black transition">
               전체 음악
-            </button>
-            <button type="button" id="btnSegModeClip"
+            </button>            <button type="button" id="btnSegModeClip"
               class="py-2.5 px-1 rounded-2xl border-2 text-sm font-black transition">
-              1분 구간 <span class="block text-[10px] font-bold opacity-85">(최대 60초)</span>
+              1분 구간
             </button>
             <button type="button" id="btnSegModeChorus"
               class="py-2.5 px-1 rounded-2xl border-2 text-sm font-black transition">
-              후렴쯤 <span class="block text-[10px] font-bold opacity-85">(1분)</span>
+              후렴쯤
             </button>
           </div>
 
@@ -718,8 +715,6 @@
                 </div>
               </div>
             </div>
-
-            <p class="text-[11px] font-bold text-slate-500 text-center leading-tight">노란 손잡이 두 개를 좌우로 밀어 <span class="text-amber-700">앞(시작)</span>과 <span class="text-amber-700">뒤(끝)</span>를 맞춰 보세요</p>
 
             <!-- 화면 낭독기용 요약(같은 내용을 글자로도 남겨 둔다) -->
             <p id="segRangeSummary" class="sr-only">선택 구간: 0:00 ~ 0:00 (0초)</p>
@@ -778,8 +773,6 @@
             <span class="text-lg font-black text-slate-800">따뜻한 빛망울</span>
           </button>
         </div>
-
-        <p class="text-center text-[11px] font-bold text-slate-500 leading-tight">여러 개를 함께 켤 수 있어요 · 다시 누르면 꺼져요</p>
 
         <!-- 사진이 바뀔 때 페이드 없이 바로 넘기기 -->
         <button type="button" id="btnTransitionNone" aria-pressed="false"
@@ -871,21 +864,20 @@
 
         <!-- 2-2) 글자 움직임(키프레임) — 속도 조절 + 시작/멈춤 -->
         <div class="rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5 flex items-center gap-1">
-          <span id="speedLabel" class="text-[11px] font-black text-slate-800 whitespace-nowrap shrink-0">⚡ 글자움직임<span class="text-[9px] text-slate-500">(키프레임)</span></span>
+          <span id="speedLabel" class="text-[12px] font-black text-slate-800 whitespace-nowrap shrink-0">⚡ 글자움직임</span>
           <div id="speedStepDots" class="flex items-center gap-0.5 shrink-0"></div>
           <div class="flex-1 min-w-0"></div>
           <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
             class="shrink-0 w-7 h-7 rounded-lg bg-white border-2 border-slate-200 active:scale-95 text-slate-700 text-base font-black flex items-center justify-center">－</button>
           <button type="button" id="btnSpeedToggleBadge"
-            class="shrink-0 px-1.5 py-1 rounded-full text-[10px] font-black border-2 active:scale-95 transition whitespace-nowrap bg-amber-50 text-amber-800 border-amber-300">⏸ 멈춤</button>
-          <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
+            class="shrink-0 px-1.5 py-1 rounded-full text-[10px] font-black border-2 active:scale-95 transition whitespace-nowrap bg-amber-50 text-amber-800 border-amber-300">⏸ 멈춤</button>          <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
             class="shrink-0 w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-300 active:scale-95 text-amber-800 text-base font-black flex items-center justify-center">＋</button>
         </div>
 
         <!-- 3) 글자 위치 (위 여백은 20% 고정 · 아래 여백만 슬라이더로 조절) -->
         <div class="rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
           <div class="flex items-center gap-1.5">
-            <span class="text-[12px] font-black text-slate-800 whitespace-nowrap">📍 글자 위치<span class="text-[9px] text-slate-500">(멈출 때)</span></span>
+            <span class="text-[12px] font-black text-slate-800 whitespace-nowrap">📍 글자 위치</span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
               aria-label="글자가 올라오기 시작하는 아래 위치 (아래 여백)" />
@@ -906,7 +898,7 @@
         <!-- 3-2) 사진움직임(팬앤줌) — 모든 사진에 한 번에 켜기/끄기 -->
         <div id="panZoomCard" class="hidden rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
           <div class="flex items-center gap-2">
-            <span class="flex-1 min-w-0 text-[12px] font-black text-slate-800 whitespace-nowrap">🔍 사진움직임<span class="text-[10px] text-slate-500">(팬앤줌)</span></span>
+            <span class="flex-1 min-w-0 text-[12px] font-black text-slate-800 whitespace-nowrap">🔍 사진움직임</span>
             <button type="button" id="btnPanZoomToggle" aria-pressed="true"
               class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 border-2 border-emerald-700 text-white text-[12px] font-black active:scale-95 whitespace-nowrap">켜짐</button>
           </div>
@@ -918,8 +910,7 @@
             class="py-2 px-2 rounded-[18px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
             <span class="text-xl">🎬</span>
             <div class="text-left min-w-0">
-              <span id="shortExportDurText" class="block text-[13px] font-black leading-tight whitespace-nowrap">15초 저장</span>
-              <span class="block text-[10px] font-extrabold text-amber-50 leading-tight whitespace-nowrap">짧게 · 추천</span>
+              <span id="shortExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">15초 저장</span>
             </div>
           </button>
 
@@ -927,8 +918,7 @@
             class="py-2 px-2 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed">
             <span id="fullExportIcon" class="text-xl opacity-50">🎧</span>
             <div class="text-left min-w-0">
-              <span id="fullExportDurText" class="block text-[13px] font-black leading-tight whitespace-nowrap">음악 없음</span>
-              <span id="fullExportSubText" class="block text-[10px] font-extrabold text-slate-400 leading-tight whitespace-nowrap">노래 선택 시 가능</span>
+              <span id="fullExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">음악 없음</span>
             </div>
           </button>
         </div>
@@ -943,9 +933,6 @@
         <div class="text-5xl">🎬</div>
         <div class="space-y-2">
           <h2 class="text-2xl font-black text-slate-800"><span class="warm-underline">영상 만드는 중</span></h2>
-          <p class="text-sm font-extrabold text-amber-900 bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
-            저장이 끝날 때까지 화면을 닫지 말고<br />잠시만 기다려 주세요!
-          </p>
         </div>
         <div class="space-y-2">
           <div id="savingPercentBig" class="text-4xl font-black text-amber-500">0%</div>
@@ -980,7 +967,7 @@
         </button>
         <button type="button" id="btnShareVideo"
           class="w-full py-3.5 rounded-2xl bg-[#FEE500] active:scale-[0.98] text-[#191919] text-lg font-black shadow flex items-center justify-center gap-2">
-          <span>💬</span><span>공유하기 (카톡·문자)</span>
+          <span>💬</span><span>공유하기</span>
         </button>
         <button type="button" id="btnGoHome"
           class="w-full py-3.5 rounded-2xl bg-slate-800 active:scale-[0.98] text-white text-lg font-black flex items-center justify-center gap-2">
@@ -1705,9 +1692,8 @@
     }
 
     function showDraftRestoredNotice() {
-      const detail = $('draftRestoreDetail');
-      if (detail) detail.textContent = `${describeDraftSummary()} · 30분 동안 보관`;
       const bar = $('draftRestoreBar');
+      if (!bar) return;
       bar.classList.remove('hidden');
       bar.classList.add('flex');
     }
@@ -3084,7 +3070,6 @@
           btn.innerHTML = `
             <div class="flex items-center justify-between">
               <span class="text-base font-black text-amber-800">${item.title}</span>
-              <span class="text-xs font-extrabold text-amber-500">터치해서 적용 ▸</span>
             </div>
             <p class="text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">${item.body}</p>
           `;
@@ -3560,9 +3545,7 @@
         s.className = `w-2 h-2 rounded-full ${i <= speedStepIdx ? 'bg-amber-500' : 'bg-slate-200'}`;
         sDots.appendChild(s);
       }
-      $('speedLabel').innerHTML = speedStepIdx === 0
-        ? '⚡ 글자움직임<span class="text-[9px] text-slate-500">(가운데 고정)</span>'
-        : '⚡ 글자움직임<span class="text-[9px] text-slate-500">(키프레임)</span>';
+      $('speedLabel').textContent = '⚡ 글자움직임';
 
       // 애니메이션 시작/멈춤 — 멈춘 동안에도 글자 위치·여백선을 확인하며 고칠 수 있다.
       const badge = $('btnSpeedToggleBadge');
@@ -3595,16 +3578,12 @@
         fullBtn.className = 'py-2 px-2 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed';
         $('fullExportIcon').className = 'text-xl opacity-50';
         $('fullExportDurText').textContent = '음악 없음';
-        $('fullExportSubText').textContent = '노래 선택 시 가능';
-        $('fullExportSubText').className = 'block text-[10px] font-extrabold text-slate-400 leading-tight whitespace-nowrap';
       } else {
         const rg = getMusicRange(savedMusic);
         fullBtn.disabled = false;
         fullBtn.className = 'py-2 px-2 rounded-[18px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5 cursor-pointer';
         $('fullExportIcon').className = 'text-xl';
         $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 저장`;
-        $('fullExportSubText').textContent = `${formatClock(rg.start)} ~ ${formatClock(rg.end)} 구간`;
-        $('fullExportSubText').className = 'block text-[10px] font-extrabold text-blue-50 leading-tight whitespace-nowrap';
       }
 
       // 멈춰 둔 상태에서 크기·속도·위치를 바꾸면 바로 눈에 보이게 다시 그린다
