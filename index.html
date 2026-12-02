@@ -503,6 +503,16 @@
         <span id="galleryCountLabel" class="px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-800 text-sm font-black">0 / 20</span>
       </header>
 
+      <!-- 사진 1장당 재생 시간 (4초 · 8초 · 10초) -->
+      <div class="shrink-0 bg-white px-3 py-2 border-b border-slate-200 flex items-center gap-2">
+        <span class="text-[12px] font-black text-slate-700 whitespace-nowrap">⏱ 사진 1장당</span>
+        <div class="flex items-center gap-1.5 flex-1 justify-end">
+          <button type="button" data-photo-sec="4" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">4초</button>
+          <button type="button" data-photo-sec="8" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">8초</button>
+          <button type="button" data-photo-sec="10" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">10초</button>
+        </div>
+      </div>
+
       <div id="galleryScrollArea" class="smooth-scroll flex-1 min-h-0 overflow-y-auto p-4">
         <div id="galleryGrid" class="grid grid-cols-3 gap-3 pb-4"></div>
         <div id="galleryEmptyNotice" class="hidden bg-white rounded-3xl p-8 text-center space-y-2 shadow-sm">
@@ -755,7 +765,7 @@
             <span class="text-3xl">🚫</span>
             <span class="text-lg font-black text-slate-800">없음</span>
           </button>
-          <button type="button" data-effect="snow" class="effect-card select-chip selected py-4 px-3 rounded-2xl flex flex-col items-center gap-1.5">
+          <button type="button" data-effect="snow" class="effect-card select-chip py-4 px-3 rounded-2xl flex flex-col items-center gap-1.5">
             <span class="text-3xl">❄️</span>
             <span class="text-lg font-black text-slate-800">하얀 눈</span>
           </button>
@@ -769,6 +779,14 @@
           </button>
         </div>
 
+        <p class="text-center text-[11px] font-bold text-slate-500 leading-tight">여러 개를 함께 켤 수 있어요 · 다시 누르면 꺼져요</p>
+
+        <!-- 사진이 바뀔 때 페이드 없이 바로 넘기기 -->
+        <button type="button" id="btnTransitionNone" aria-pressed="false"
+          class="select-chip w-full py-2.5 rounded-2xl text-base font-black text-slate-700 active:scale-[0.98]">
+          🔀 전환효과 없음
+        </button>
+
         <button type="button" id="btnEffectConfirm"
           class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FBC246] to-[#F59E0B] active:scale-[0.98] text-white text-xl font-black shadow">
           확인
@@ -781,16 +799,16 @@
          ========================================================= -->
     <div id="view-preview" class="hidden absolute inset-0 z-30 flex-col">
 
-      <!-- ① 상단 바: 뒤로 · 음악 · 소리 · 남은 시간 · ⛶ 크게하기 (영상은 이 줄 아래에 따로 보인다) -->
+      <!-- ① 상단 바: 뒤로 · 글자편집 · 소리 · 남은 시간 · ⛶ 크게하기 (영상은 이 줄 아래에 따로 보인다) -->
       <div id="previewTopBar" class="shrink-0 flex items-center justify-between gap-1 px-2 pt-2 pb-1.5">
         <div class="flex items-center gap-1 min-w-0">
           <button type="button" id="btnPreviewBack"
             class="px-2.5 py-2 rounded-2xl bg-white active:scale-95 text-slate-800 text-[13px] font-black shadow whitespace-nowrap">
             ◀ 뒤로
           </button>
-          <button type="button" id="btnPreviewMusic"
-            class="px-2 py-2 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[13px] font-black shadow whitespace-nowrap">
-            🎵 음악
+          <button type="button" id="btnPreviewText"
+            class="px-2 py-2 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[12px] font-black shadow whitespace-nowrap">
+            ✏️ 글자편집
           </button>
           <button type="button" id="btnTogglePreviewSound"
             class="hidden px-2 py-2 rounded-2xl bg-white/90 active:scale-95 text-slate-800 text-[13px] font-black shadow items-center gap-1 whitespace-nowrap">
@@ -811,6 +829,16 @@
 
       <!-- ② 영상 미리보기 — 위·아래 메뉴가 가리지 않는 자리 (캔버스가 이 칸에만 놓인다) -->
       <div id="previewStage" class="relative flex-1 min-h-0 w-full"></div>
+
+      <!-- ②-2 시간 선택 시크바 — 원하는 시간을 누르거나 끌어 바로 그 장면을 본다 -->
+      <div id="previewSeekRow" class="shrink-0 px-2.5 pt-1">
+        <div class="flex items-center gap-2 bg-white/95 rounded-2xl px-2.5 py-0.5 shadow">
+          <span id="previewSeekNow" class="text-[11px] font-black text-amber-700 tabular-nums shrink-0">00:00</span>
+          <input type="range" id="previewSeek" class="pm-range flex-1 min-w-0"
+            min="0" max="15" step="0.1" value="0" aria-label="미리보기 시간 선택" />
+          <span id="previewSeekTotal" class="text-[11px] font-black text-slate-400 tabular-nums shrink-0">00:15</span>
+        </div>
+      </div>
 
       <!-- 전체화면에서만 보이는 되돌리기 버튼 -->
       <button type="button" id="btnPreviewExitFull"
@@ -857,7 +885,7 @@
         <!-- 3) 글자 위치 (위 여백은 20% 고정 · 아래 여백만 슬라이더로 조절) -->
         <div class="rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
           <div class="flex items-center gap-1.5">
-            <span class="text-[13px] font-black text-slate-800 whitespace-nowrap">📍 글자 위치</span>
+            <span class="text-[12px] font-black text-slate-800 whitespace-nowrap">📍 글자 위치<span class="text-[9px] text-slate-500">(멈출 때)</span></span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
               aria-label="글자가 올라오기 시작하는 아래 위치 (아래 여백)" />
@@ -865,16 +893,22 @@
           </div>
         </div>
 
-        <!-- 3-2) 사진별 사진움직임(팬앤줌) — 지금 사진 한 번에 켜기/끄기 · 번호 칩으로 사진마다 전환 -->
+        <!-- 3-1) 배경 어둡기 (글자 가독성) -->
+        <div class="rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[12px] font-black text-slate-800 whitespace-nowrap">🌗 배경 어둡기</span>
+            <input type="range" id="sliderOverlay" class="pm-range flex-1 min-w-0"
+              min="0" max="70" step="1" value="15" aria-label="배경 어둡기 (투명도)" />
+            <span id="overlayValue" class="w-9 shrink-0 text-right text-[12px] font-black text-amber-700 tabular-nums">15%</span>
+          </div>
+        </div>
+
+        <!-- 3-2) 사진움직임(팬앤줌) — 모든 사진에 한 번에 켜기/끄기 -->
         <div id="panZoomCard" class="hidden rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
-          <div class="flex items-center gap-1">
-            <span class="shrink-0 flex items-center gap-0.5 whitespace-nowrap">
-              <span class="text-[12px] font-black text-slate-800">🔍 사진움직임<span class="text-[10px] text-slate-500">(팬앤줌)</span></span>
-              <span id="panZoomCurrentLabel" class="text-[10px] font-extrabold text-slate-500 tabular-nums">1/1</span>
-            </span>
-            <div id="panZoomChips" class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          <div class="flex items-center gap-2">
+            <span class="flex-1 min-w-0 text-[12px] font-black text-slate-800 whitespace-nowrap">🔍 사진움직임<span class="text-[10px] text-slate-500">(팬앤줌)</span></span>
             <button type="button" id="btnPanZoomToggle" aria-pressed="true"
-              class="shrink-0 px-2 py-1 rounded-lg bg-amber-500 border-2 border-amber-600 text-white text-[11px] font-black active:scale-95 whitespace-nowrap">켜짐</button>
+              class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 border-2 border-emerald-700 text-white text-[12px] font-black active:scale-95 whitespace-nowrap">켜짐</button>
           </div>
         </div>
 
@@ -974,6 +1008,8 @@
     const MAX_PHOTOS = 20;
     const PHOTO_SLIDE_SEC = 4.0;
     const PHOTO_FADE_SEC = 1.2;
+    const PHOTO_SEC_OPTIONS = [4, 8, 10];   // 사진 1장당 시간 (갤러리에서 선택)
+    let photoSlideSec = PHOTO_SLIDE_SEC;
     const DEFAULT_SHORT_SEC = 15;
 
     // ===== 4가지 웹폰트 설정 =====
@@ -989,9 +1025,11 @@
     // 글자 속도 0~5단계 (0=멈춤, 기본 2단계 = 33)
     const SPEED_STEPS = [0, 24, 33, 42, 51, 60];
 
-    // 올라가는 글자가 보이는 세로 범위(화면 높이 비율)
-    //  - 위 여백은 20% 로 고정하고, 아래 여백만 슬라이더로 움직인다. (기본 20% → 화면 20%~80% 안에서 보임)
-    //  - '📍 글자 위치' 슬라이더로 아래 여백을 5%~45% 사이에서 바꾼다.
+    // 글자가 보이는 세로 범위(화면 높이 비율)
+    //  - 키프레임(올라가는 글자)은 위 10% · 아래 10% 로 고정한다. (화면 10%~90% 안에서만 보임)
+    //  - '📍 글자 위치' 슬라이더는 멈춤(고정) 상태에서 글자를 놓을 자리를 정한다. (위 20% 고정 · 아래 5%~45%)
+    const SCROLL_TOP_MARGIN_PCT = 10;
+    const SCROLL_BOTTOM_MARGIN_PCT = 10;
     const TEXT_TOP_MARGIN_PCT = 20;
     const TEXT_BOTTOM_MARGIN_DEFAULT = 20;
     const TEXT_BOTTOM_MARGIN_MIN = 5;
@@ -1006,12 +1044,33 @@
       return Math.max(TEXT_BOTTOM_MARGIN_MIN, Math.min(TEXT_BOTTOM_MARGIN_MAX, n));
     }
 
-    // 지금 설정된 위·아래 여백으로 '보이는 구간'과 페이드 구간을 픽셀로 계산
-    function getTextBandPx() {
-      const top = HEIGHT * (textTopMarginPct / 100);
-      const bottom = HEIGHT * ((100 - textBottomMarginPct) / 100);
+    // 배경 어둡기(0~70%) — 미리보기에서 글자 가독성을 보며 바로 조절
+    const OVERLAY_DEFAULT_PCT = 15;
+    const OVERLAY_MIN_PCT = 0;
+    const OVERLAY_MAX_PCT = 70;
+    let overlayPct = OVERLAY_DEFAULT_PCT;
+    function clampOverlayPct(v) {
+      const n = Math.round(Number(v));
+      if (!Number.isFinite(n)) return OVERLAY_DEFAULT_PCT;
+      return Math.max(OVERLAY_MIN_PCT, Math.min(OVERLAY_MAX_PCT, n));
+    }
+
+    // 비율로 '보이는 구간'과 페이드 구간을 픽셀로 계산
+    function makeTextBand(topPct, bottomPct) {
+      const top = HEIGHT * (topPct / 100);
+      const bottom = HEIGHT * ((100 - bottomPct) / 100);
       const fade = Math.max(24, Math.min(HEIGHT * 0.10, (bottom - top) * 0.34));
       return { top, bottom, fade, fadeInEnd: bottom - fade, fadeOutStart: top + fade, height: bottom - top };
+    }
+
+    // 키프레임(올라가는 글자)은 위·아래 10% 고정
+    function getTextBandPx() {
+      return makeTextBand(SCROLL_TOP_MARGIN_PCT, SCROLL_BOTTOM_MARGIN_PCT);
+    }
+
+    // 멈춤(고정) 상태에서 '📍 글자 위치' 슬라이더가 정하는 자리
+    function getTextStillBandPx() {
+      return makeTextBand(TEXT_TOP_MARGIN_PCT, textBottomMarginPct);
     }
 
     let selectedFontKey = 'dandi';
@@ -1137,8 +1196,11 @@
     let savedMusic = { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0, endTime: 0 };
     let draftMusic = { mode: 'none', builtinIdx: -1, customFile: null, customUrl: null, customName: '', duration: 0, segMode: 'full', startTime: 0, endTime: 0 };
 
-    let selectedEffect = 'snow'; // 'none' | 'snow' | 'sparkle' | 'bokeh'
-    const particles = [];
+    // 효과는 여러 개를 함께 켤 수 있다. (비어 있으면 '없음')
+    const EFFECT_KEYS = ['snow', 'sparkle', 'bokeh'];
+    const EFFECT_NAMES = { snow: '하얀 눈', sparkle: '반짝이', bokeh: '따뜻한 빛망울' };
+    let selectedEffects = new Set(['snow']);
+    const particleSets = { snow: [], sparkle: [], bokeh: [] };
 
     // 경량 스트리밍 오디오
     const liveAudio = new Audio();
@@ -1166,6 +1228,7 @@
     let textCacheH = 0;
     let textCacheKey = '';
     let textLineCanvases = [];   // 줄별 캐시 (줄마다 투명도를 다르게 주기 위해)
+    let textLineWidths = [];     // 줄별 실제 가로 폭 (고정 표시에서 비율 줄이기 계산용)
     let textLineH = 0;
     const TEXT_LINE_PAD = 16;    // 그림자·외곽선이 잘리지 않게 두는 여백
 
@@ -1299,7 +1362,11 @@
             startTime: Number(savedMusic.startTime) || 0,
             endTime: Number(savedMusic.endTime) || 0
           },
-          effect: selectedEffect,
+          effects: [...selectedEffects],
+          panZoomAll,
+          photoSlideSec,
+          photoFadeOn,
+          overlayPct,
           font: { key: selectedFontKey, size: fontStepIdx, speed: speedStepIdx, lastNonZeroSpeed: lastNonZeroSpeedIdx, top: textTopMarginPct, bottom: textBottomMarginPct },
           muted: homeSoundMuted
         }));
@@ -1401,7 +1468,11 @@
         photos,
         text: { preset: savedTextPreset || '', body: savedTextBody || '' },
         music,
-        effect: selectedEffect,
+        effects: [...selectedEffects],
+        panZoomAll,
+        photoSlideSec,
+        photoFadeOn,
+        overlayPct,
         font: { key: selectedFontKey, size: fontStepIdx, speed: speedStepIdx, lastNonZeroSpeed: lastNonZeroSpeedIdx, top: textTopMarginPct, bottom: textBottomMarginPct },
         muted: homeSoundMuted
       };
@@ -1413,7 +1484,16 @@
       if (d.photos && d.photos.length) return true;
       if (d.text && String(d.text.body || '').trim()) return true;
       if (d.music && d.music.mode && d.music.mode !== 'none') return true;
-      if (d.effect && d.effect !== 'snow') return true;
+      if (Array.isArray(d.effects)) {
+        const list = d.effects.filter((k) => EFFECT_KEYS.includes(k));
+        if (list.length !== 1 || list[0] !== 'snow') return true;
+      } else if (d.effect && d.effect !== 'snow') {
+        return true;
+      }
+      if (d.panZoomAll === false) return true;
+      if (Number(d.photoSlideSec) && Number(d.photoSlideSec) !== PHOTO_SLIDE_SEC) return true;
+      if (d.photoFadeOn === false) return true;
+      if (d.overlayPct != null && Number(d.overlayPct) !== 15) return true;
       if (d.font) {
         if (d.font.key && d.font.key !== 'dandi') return true;
         if (d.font.size != null && Number(d.font.size) !== 1) return true;
@@ -1492,7 +1572,12 @@
             customBlob: draft && draft.music ? (draft.music.customBlob || null) : null,
             customTooLarge: draft && draft.music ? Boolean(draft.music.customTooLarge) : false
           },
+          effects: mirror.effects || (draft && draft.effects),
           effect: mirror.effect || (draft && draft.effect),
+          panZoomAll: (mirror.panZoomAll != null) ? mirror.panZoomAll : (draft ? draft.panZoomAll : undefined),
+          photoSlideSec: (mirror.photoSlideSec != null) ? mirror.photoSlideSec : (draft ? draft.photoSlideSec : undefined),
+          photoFadeOn: (mirror.photoFadeOn != null) ? mirror.photoFadeOn : (draft ? draft.photoFadeOn : undefined),
+          overlayPct: (mirror.overlayPct != null) ? mirror.overlayPct : (draft ? draft.overlayPct : undefined),
           font: mirror.font || (draft && draft.font),
           muted: mirror.muted
         };
@@ -1510,7 +1595,7 @@
       return selectedImages.length > 0
         || Boolean(savedTextBody.trim())
         || savedMusic.mode !== 'none'
-        || selectedEffect !== 'snow';
+        || !(selectedEffects.size === 1 && selectedEffects.has('snow'));
     }
 
     async function applyDraftSnapshot(draft) {
@@ -1567,7 +1652,15 @@
       draftMusic = { ...savedMusic };
 
       // 4) 효과·글꼴·크기·속도·소리
-      if (typeof draft.effect === 'string') selectedEffect = draft.effect;
+      if (Array.isArray(draft.effects)) {
+        selectedEffects = new Set(draft.effects.filter((k) => EFFECT_KEYS.includes(k)));
+      } else if (typeof draft.effect === 'string') {
+        selectedEffects = (draft.effect === 'none') ? new Set() : new Set([draft.effect]);
+      }
+      if (typeof draft.panZoomAll === 'boolean') panZoomAll = draft.panZoomAll;
+      if (PHOTO_SEC_OPTIONS.includes(Number(draft.photoSlideSec))) photoSlideSec = Number(draft.photoSlideSec);
+      if (typeof draft.photoFadeOn === 'boolean') photoFadeOn = draft.photoFadeOn;
+      if (draft.overlayPct != null) overlayPct = clampOverlayPct(draft.overlayPct);
       const f = draft.font || {};
       if (f.key && FONT_OPTIONS[f.key]) selectedFontKey = f.key;
       if (f.size != null) fontStepIdx = Math.max(0, Math.min(4, Math.round(Number(f.size) || 0)));
@@ -1580,11 +1673,12 @@
       homeSoundMuted = Boolean(draft.muted);
       lastFrameTime = 0;
 
-      // 글꼴을 먼저 받아 둬야 복원한 문구가 같은 모양으로 그려진다
+      // 글꼴을 먼저 받아 둬야 복원한 문구가 같은 모양으로 그려진다 (조각까지 전부)
       const opt = FONT_OPTIONS[selectedFontKey];
       if (opt && document.fonts && document.fonts.load) {
         try {
-          await document.fonts.load(`${opt.weight} 40px "${opt.loadFamily}"`);
+          const px = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (WIDTH / 720) * opt.sizeScale);
+          await document.fonts.load(`${opt.weight} ${px}px ${opt.family}`, savedTextBody || '가');
           textCacheKey = '';
         } catch (_) {}
       }
@@ -1653,7 +1747,11 @@
       savedTextPreset = '';
       draftTextPreset = 'custom';
       textCacheKey = '';
-      selectedEffect = 'snow';
+      selectedEffects = new Set(['snow']);
+      panZoomAll = true;
+      photoSlideSec = PHOTO_SLIDE_SEC;
+      photoFadeOn = true;
+      overlayPct = OVERLAY_DEFAULT_PCT;
       selectedFontKey = 'dandi';
       fontStepIdx = 1;
       speedStepIdx = 2;
@@ -1750,7 +1848,7 @@
         }
       }
       if (selectedImages.length >= 2) {
-        return Math.round(selectedImages.length * PHOTO_SLIDE_SEC);
+        return Math.round(selectedImages.length * photoSlideSec);
       }
       return DEFAULT_SHORT_SEC;
     }
@@ -1869,19 +1967,24 @@
 
       if (name === 'home' || name === 'effect') {
         refreshHomeBadges();
+        if (name === 'effect') refreshEffectUI();
         syncSavedMusicPlayback(false);
         startAnimLoop();
         if (name === 'home') scheduleDraftSave();   // 확인을 마치고 홈으로 나올 때마다 임시 저장
       } else if (name === 'preview') {
         previewPaused = false;
+        previewScrubActive = false;
+        previewSeeking = false;
         currentPhotoIdx = -1;        // 다시 들어오면 지금 사진 번호부터 새로 잡는다
         animStartTime = performance.now();
         refreshPreviewUI();
+        updateSeekUI(0);
         layoutPreviewCanvas();       // 위: 영상 / 아래: 메뉴바로 칸을 나눈다
         requestAnimationFrame(layoutPreviewCanvas);
         syncSavedMusicPlayback(true);
         startAnimLoop();
       } else {
+        if (name === 'gallery') refreshPhotoSecUI();
         stopAnimLoop();
         stopLiveAudio();
       }
@@ -1952,22 +2055,27 @@
       defaultBgCanvas = off;
     }
 
+    // 효과마다 자기 알갱이를 따로 만들어 둔다 → 눈+반짝이를 같이 켜도 각자 다른 자리에서 움직인다.
     function initParticles() {
-      particles.length = 0;
-      let seed = 4201;
-      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-      for (let i = 0; i < 48; i++) {
-        particles.push({
-          x0: rnd() * WIDTH,
-          y0: rnd() * HEIGHT,
-          r: 2 + rnd() * 4,
-          speedY: 16 + rnd() * 26,
-          swayAmp: 8 + rnd() * 18,
-          swayFreq: 0.4 + rnd() * 0.8,
-          phase: rnd() * Math.PI * 2,
-          alpha: 0.4 + rnd() * 0.5
-        });
-      }
+      const seeds = { snow: 4201, sparkle: 9113, bokeh: 3121 };
+      EFFECT_KEYS.forEach((key) => {
+        const list = particleSets[key];
+        list.length = 0;
+        let seed = seeds[key];
+        const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+        for (let i = 0; i < 48; i++) {
+          list.push({
+            x0: rnd() * WIDTH,
+            y0: rnd() * HEIGHT,
+            r: 2 + rnd() * 4,
+            speedY: 16 + rnd() * 26,
+            swayAmp: 8 + rnd() * 18,
+            swayFreq: 0.4 + rnd() * 0.8,
+            phase: rnd() * Math.PI * 2,
+            alpha: 0.4 + rnd() * 0.5
+          });
+        }
+      });
     }
 
     // ===== 글자 줄바꿈 및 캔버스 캐싱 =====
@@ -1989,6 +2097,41 @@
       return out;
     }
 
+    // ===== 동글동글(Dongle)체가 부분적으로 커지던 문제 =====
+    //  구글 폰트는 한국어를 120여 개 조각(unicode-range)으로 나눠 준다.
+    //  화면에 실제로 쓰인 글자의 조각만 받아오기 때문에, 캔버스에서 처음 보는 글자는
+    //  동글체가 아니라 대체 글꼴(훨씬 큼)로 그려져 줄마다·글자마다 크기가 달라졌다.
+    //  → 그릴 문구 전체를 document.fonts.load(spec, 글자들) 로 먼저 받아 두고,
+    //     다 받아지면 캐시를 버려 같은 크기·같은 모양으로 다시 그리게 한다.
+    let textFontRequestKey = '';
+    function requestTextFontSlices(text, opt, scaledFont) {
+      if (!text || !text.trim() || !document.fonts || typeof document.fonts.load !== 'function') return;
+      const key = `${opt.family}|${opt.weight}|${scaledFont}|${text}`;
+      if (key === textFontRequestKey) return;
+      textFontRequestKey = key;
+      const spec = `${opt.weight} ${scaledFont}px ${opt.family}`;
+      let p = null;
+      try { p = document.fonts.load(spec, text); } catch (_) { p = null; }
+      if (!p || typeof p.then !== 'function') return;
+      p.then(() => {
+        if (key !== textFontRequestKey) return;
+        textCacheKey = '';          // 받아진 글꼴로 다시 그린다 (한 번만)
+        lastFrameTime = 0;
+        if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
+      }).catch(() => {});
+    }
+
+    // MP4 저장 전에 문구 글꼴 조각을 확실히 다 받아 둔다 (영상에 섞여 나오지 않게)
+    async function ensureTextFontReadyForExport() {
+      if (!savedTextBody.trim() || !document.fonts || typeof document.fonts.load !== 'function') return;
+      const opt = FONT_OPTIONS[selectedFontKey] || FONT_OPTIONS.dandi;
+      const scaledFont = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (WIDTH / 720) * opt.sizeScale);
+      try {
+        await document.fonts.load(`${opt.weight} ${scaledFont}px ${opt.family}`, savedTextBody);
+      } catch (_) {}
+      textCacheKey = '';
+    }
+
     function ensureTextCache(bodyText) {
       const opt = FONT_OPTIONS[selectedFontKey] || FONT_OPTIONS.dandi;
       const basePx = FONT_SIZE_STEPS[fontStepIdx];
@@ -2001,6 +2144,7 @@
       textCacheW = WIDTH;
       textCacheH = 0;
       textLineCanvases = [];
+      textLineWidths = [];
       textLineH = 0;
 
       if (!bodyText.trim()) return;
@@ -2011,6 +2155,10 @@
       const mCtx = mCanvas.getContext('2d');
       mCtx.font = `${opt.weight} ${scaledFont}px ${opt.family}`;
       const lines = wrapLines(mCtx, bodyText, maxW);
+      textLineWidths = lines.map((line) => (line ? mCtx.measureText(line).width : 0));
+
+      // 문구 전체의 글꼴 조각을 받아 두고, 다 받아지면 한 번 다시 그린다.
+      requestTextFontSlices(bodyText, opt, scaledFont);
 
       // 줄마다 따로 그려 둔다 → 줄별로 투명도를 다르게 줘서 위아래 끝에서 서서히 사라지게 한다.
       lines.forEach((line) => {
@@ -2054,6 +2202,32 @@
       textLineH = lineH;
     }
 
+    // 고정 표시(글자움직임 0·멈춤)일 때 긴 문구가 화면을 넘지 않도록 비율 줄이기
+    //  - 가로 폭을 넘거나, 줄이 많아 세로 safe 영역을 넘으면
+    //    지금 설정한 글자 크기를 같은 비율로 줄여서 잘림 없이 안에 넣는다.
+    function getFixedTextScale(band) {
+      if (!textLineWidths.length || !textLineH) return 1;
+      const blockH = textLineWidths.length * textLineH;
+      const maxLineW = textLineWidths.reduce((m, w) => Math.max(m, w), 0);
+      const availW = WIDTH - 72;
+      const availH = Math.max(60, (band ? band.height : HEIGHT * 0.8));
+      let scale = 1;
+      if (maxLineW > availW) scale = Math.min(scale, availW / maxLineW);
+      if (blockH > availH) scale = Math.min(scale, availH / blockH);
+      return Math.max(0.45, Math.min(1, scale));   // 너무 작아져 읽기 힘들어지지 않게
+    }
+
+    // 줄별 캐시를 가로·세로 같은 비율로 줄여 그린다 (가운데 정렬 유지)
+    function drawTextLinesScaled(targetCtx, scale, blockTop) {
+      const lh = textLineH * scale;
+      const drawW = WIDTH * scale;
+      const drawX = (WIDTH - drawW) / 2;
+      const drawH = (textLineH + TEXT_LINE_PAD * 2) * scale;
+      for (let i = 0; i < textLineCanvases.length; i++) {
+        targetCtx.drawImage(textLineCanvases[i], drawX, blockTop + i * lh - TEXT_LINE_PAD * scale, drawW, drawH);
+      }
+    }
+
     // 줄 하나의 세로 위치(가운데 y)에 따른 투명도
     //  아래쪽 여백선 → 10% 위로 올라오는 동안 0 → 1 페이드인 / 위쪽 여백선 → 10% 내려오는 동안 1 → 0 페이드아웃
     function textBandAlpha(centerY) {
@@ -2093,38 +2267,35 @@
       return c;
     }
 
-    // ===== 사진별 사진움직임(팬앤줌) =====
-    //  photos[i].panZoom === false 인 사진은 확대·이동 없이 정지 구도로 그린다.
-    //  켜짐(기본)인 사진은 사진 순서에 따라 은은하게 번갈아 움직인다.
-    //   짝수 번째(1·3·5번) = 1.00 → 1.08 서서히 확대로 / 홀수 번째(2·4·6번) = 1.08 → 1.00 서서히 원래대로
-    //   폭은 1.00~1.08배로 작게, ease-in-out 으로 부드럽게. (어지럽지 않게)
+    // ===== 사진움직임(팬앤줌) =====
+    //  🔍 버튼 하나로 모든 사진에 한 번에 켜고 끈다.
+    //   짝수 번째(1·3·5번) = 1.00 → 1.08 확대 / 홀수 번째(2·4·6번) = 1.08 → 1.00 원래대로
+    //   폭은 1.00~1.08배로 작게, 속도는 일정하게(linear) → 멈칫하지 않고 계속 흐른다.
     const PAN_ZOOM_PEAK = 1.08;          // 최대 확대 1.08배까지만
     const PAN_ZOOM_DRIFT = 0.30;         // 좌우로 스는 정도 (아주 살짝)
     let currentPhotoIdx = -1;            // 지금 화면에 보이는 사진 번호 (0부터)
-
-    function photoPanZoomOn(item) {
-      return !item || item.panZoom !== false;
-    }
+    let panZoomAll = true;               // 🔍 사진움직임 — 모든 사진에 한 번에 적용
+    let photoFadeOn = true;              // 사진 전환효과(페이드) — '전환효과 없음'이면 바로 넘어간다
 
     // progress(0~1) 만큼 움직인 사진 한 장을 그린다.
+    //  속도는 일정(linear)하게 → 시작·끝에서 멈췄다 움직이지 않고 계속 흐른다.
     function drawPhotoWithMotion(targetCtx, item, idx, progress) {
       const c = item && item.canvas;
       if (!c) return;
-      if (!photoPanZoomOn(item)) {
+      if (!panZoomAll) {
         targetCtx.drawImage(c, 0, 0, WIDTH, HEIGHT);
         return;
       }
       const p = Math.max(0, Math.min(1, Number(progress) || 0));
-      const ease = p * p * (3 - 2 * p);              // ease-in-out (천천히 시작해 천천히 멎는다)
       const kind = ((idx % 2) + 2) % 2;
       let scale;
       let fx = 0;                                     // -1(왼쪽 끝) ~ +1(오른쪽 끝)
       if (kind === 0) {
-        scale = 1 + (PAN_ZOOM_PEAK - 1) * ease;       // 1.00 → 1.08 서서히 확대
-        fx = -PAN_ZOOM_DRIFT + 2 * PAN_ZOOM_DRIFT * ease;
+        scale = 1 + (PAN_ZOOM_PEAK - 1) * p;          // 1.00 → 1.08 일정하게 확대
+        fx = -PAN_ZOOM_DRIFT + 2 * PAN_ZOOM_DRIFT * p;
       } else {
-        scale = PAN_ZOOM_PEAK - (PAN_ZOOM_PEAK - 1) * ease;   // 1.08 → 1.00 서서히 원래대로
-        fx = PAN_ZOOM_DRIFT - 2 * PAN_ZOOM_DRIFT * ease;
+        scale = PAN_ZOOM_PEAK - (PAN_ZOOM_PEAK - 1) * p;   // 1.08 → 1.00 일정하게 원래대로
+        fx = PAN_ZOOM_DRIFT - 2 * PAN_ZOOM_DRIFT * p;
       }
       const sw = WIDTH / scale;
       const sh = HEIGHT / scale;
@@ -2136,7 +2307,6 @@
     function setCurrentPhotoIdx(idx) {
       if (idx === currentPhotoIdx) return;
       currentPhotoIdx = idx;
-      updatePanZoomCardUI();
     }
 
     // ===== 씬 렌더링 =====
@@ -2145,70 +2315,82 @@
       if (selectedImages.length === 0) {
         if (defaultBgCanvas) targetCtx.drawImage(defaultBgCanvas, 0, 0, WIDTH, HEIGHT);
       } else if (selectedImages.length === 1) {
-        // 한 장이면 8초에 걸쳐 천천히 커졌다 작아지는 숨쉬기 움직임 (이어 붙여도 끊김 없음)
-        const loopSec = PHOTO_SLIDE_SEC * 2;
+        // 한 장이면 두 배 길이에 걸쳐 천천히 커졌다 작아지는 숨쉬기 움직임 (일정한 속도라 멈칫하지 않음)
+        const loopSec = photoSlideSec * 2;
         const p = (((tSec % loopSec) + loopSec) % loopSec) / loopSec;
         const breathe = 1 - Math.abs(2 * p - 1);          // 0 → 1 → 0
         drawPhotoWithMotion(targetCtx, selectedImages[0], 0, breathe);
         if (targetCtx === ctx) setCurrentPhotoIdx(0);
       } else {
         const count = selectedImages.length;
-        const totalCycle = count * PHOTO_SLIDE_SEC;
+        const totalCycle = count * photoSlideSec;
         const cycleT = ((tSec % totalCycle) + totalCycle) % totalCycle;
-        const curIdx = Math.floor(cycleT / PHOTO_SLIDE_SEC) % count;
+        const curIdx = Math.floor(cycleT / photoSlideSec) % count;
         const nextIdx = (curIdx + 1) % count;
-        const slideT = cycleT - curIdx * PHOTO_SLIDE_SEC;
+        const slideT = cycleT - curIdx * photoSlideSec;
+        // 전환효과 없음이면 페이드 없이 바로 다음 사진으로 넘긴다.
+        const fade = photoFadeOn ? Math.min(PHOTO_FADE_SEC, photoSlideSec * 0.4) : 0;
 
-        drawPhotoWithMotion(targetCtx, selectedImages[curIdx], curIdx, slideT / PHOTO_SLIDE_SEC);
+        // 사진은 자기 차례가 시작되기 전(페이드 시작)부터 이미 움직이고,
+        // 차례가 끝나는 순간 다음 사진이 같은 자리에서 이어 움직인다 → 멈춤 없이 계속 흐른다.
+        const moveSpan = photoSlideSec + fade;
+        drawPhotoWithMotion(targetCtx, selectedImages[curIdx], curIdx, (slideT + fade) / moveSpan);
         if (targetCtx === ctx) setCurrentPhotoIdx(curIdx);
-        const fadeStart = PHOTO_SLIDE_SEC - PHOTO_FADE_SEC;
-        if (slideT > fadeStart) {
-          const p = Math.max(0, Math.min(1, (slideT - fadeStart) / PHOTO_FADE_SEC));
+
+        const fadeStart = photoSlideSec - fade;
+        if (fade > 0 && slideT > fadeStart) {
+          const p = Math.max(0, Math.min(1, (slideT - fadeStart) / fade));
           targetCtx.save();
           targetCtx.globalAlpha = p * p * (3 - 2 * p);
-          // 넘어오는 사진은 자기 시작 자리(progress 0)에서 기다렸다가 다음 차례로 이어진다.
-          drawPhotoWithMotion(targetCtx, selectedImages[nextIdx], nextIdx, 0);
+          drawPhotoWithMotion(targetCtx, selectedImages[nextIdx], nextIdx, (slideT - fadeStart) / moveSpan);
           targetCtx.restore();
         }
       }
 
-      // 2) 배경 어둡기 (글자 없으면 5%, 글자 있으면 15%)
+      // 2) 배경 어둡기 (미리보기에서 0~70% 로 조절)
       const hasText = Boolean(savedTextBody.trim());
       if (selectedImages.length > 0) {
-        targetCtx.fillStyle = hasText ? 'rgba(0,0,0,0.15)' : 'rgba(0,0,0,0.05)';
-        targetCtx.fillRect(0, 0, WIDTH, HEIGHT);
+        const a = Math.max(0, Math.min(70, overlayPct)) / 100;
+        if (a > 0) {
+          targetCtx.fillStyle = `rgba(0,0,0,${a})`;
+          targetCtx.fillRect(0, 0, WIDTH, HEIGHT);
+        }
       }
 
-      // 3) 시각 효과
-      if (selectedEffect !== 'none') {
+      // 3) 시각 효과 (여러 개를 함께 켜면 순서대로 겹쳐 그린다)
+      if (selectedEffects.size) {
         targetCtx.save();
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          const y = ((p.y0 + tSec * p.speedY) % (HEIGHT + 30)) - 15;
-          const x = ((p.x0 + Math.sin(tSec * p.swayFreq + p.phase) * p.swayAmp) % WIDTH + WIDTH) % WIDTH;
+        EFFECT_KEYS.forEach((effectKey) => {
+          if (!selectedEffects.has(effectKey)) return;
+          const list = particleSets[effectKey] || [];
+          for (let i = 0; i < list.length; i++) {
+            const p = list[i];
+            const y = ((p.y0 + tSec * p.speedY) % (HEIGHT + 30)) - 15;
+            const x = ((p.x0 + Math.sin(tSec * p.swayFreq + p.phase) * p.swayAmp) % WIDTH + WIDTH) % WIDTH;
 
-          if (selectedEffect === 'snow') {
-            targetCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
-            targetCtx.beginPath();
-            targetCtx.arc(x, y, p.r, 0, Math.PI * 2);
-            targetCtx.fill();
-          } else if (selectedEffect === 'sparkle') {
-            const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.2 + p.phase);
-            const size = p.r * (1.8 + pulse * 1.5);
-            targetCtx.strokeStyle = `rgba(255, 251, 214, ${pulse * 0.9})`;
-            targetCtx.lineWidth = 1.6;
-            targetCtx.beginPath();
-            targetCtx.moveTo(x - size, y); targetCtx.lineTo(x + size, y);
-            targetCtx.moveTo(x, y - size); targetCtx.lineTo(x, y + size);
-            targetCtx.stroke();
-          } else if (selectedEffect === 'bokeh') {
-            const pulse = 0.4 + 0.6 * Math.sin(tSec * 1.1 + p.phase);
-            const rad = p.r * 5.2;
-            targetCtx.globalAlpha = 0.42 * pulse;
-            targetCtx.drawImage(getBokehSprite(), x - rad, y - rad, rad * 2, rad * 2);
-            targetCtx.globalAlpha = 1;
+            if (effectKey === 'snow') {
+              targetCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+              targetCtx.beginPath();
+              targetCtx.arc(x, y, p.r, 0, Math.PI * 2);
+              targetCtx.fill();
+            } else if (effectKey === 'sparkle') {
+              const pulse = 0.5 + 0.5 * Math.sin(tSec * 2.2 + p.phase);
+              const size = p.r * (1.8 + pulse * 1.5);
+              targetCtx.strokeStyle = `rgba(255, 251, 214, ${pulse * 0.9})`;
+              targetCtx.lineWidth = 1.6;
+              targetCtx.beginPath();
+              targetCtx.moveTo(x - size, y); targetCtx.lineTo(x + size, y);
+              targetCtx.moveTo(x, y - size); targetCtx.lineTo(x, y + size);
+              targetCtx.stroke();
+            } else if (effectKey === 'bokeh') {
+              const pulse = 0.4 + 0.6 * Math.sin(tSec * 1.1 + p.phase);
+              const rad = p.r * 5.2;
+              targetCtx.globalAlpha = 0.42 * pulse;
+              targetCtx.drawImage(getBokehSprite(), x - rad, y - rad, rad * 2, rad * 2);
+              targetCtx.globalAlpha = 1;
+            }
           }
-        }
+        });
         targetCtx.restore();
       }
 
@@ -2220,21 +2402,24 @@
           const speed = SPEED_STEPS[speedStepIdx];
           const band = getTextBandPx();
           if (opts && opts.stillText && textLineCanvases.length) {
-            // 멈춤: 글자 전체를 위·아래 여백 사이 가운데에 보여 주고, 바꾼 여백이 바로 보이게 점선을 긋는다.
-            const blockH = textLineCanvases.length * textLineH;
-            const blockTop = band.top + (band.height - blockH) / 2;
+            // 멈춤: 글자 전체를 '📍 글자 위치'가 정한 자리 가운데에 보여 주고, 점선을 긋는다.
+            // 긴 문구는 비율을 줄여서 넘치지 않게 한다.
+            const stillBand = getTextStillBandPx();
+            const scale = getFixedTextScale(stillBand);
+            const blockH = textLineCanvases.length * textLineH * scale;
+            const blockTop = stillBand.top + (stillBand.height - blockH) / 2;
             targetCtx.save();
             targetCtx.beginPath();
-            targetCtx.rect(0, band.top, WIDTH, band.height);
+            targetCtx.rect(0, stillBand.top, WIDTH, stillBand.height);
             targetCtx.clip();
-            for (let i = 0; i < textLineCanvases.length; i++) {
-              targetCtx.drawImage(textLineCanvases[i], 0, blockTop + i * textLineH - TEXT_LINE_PAD);
-            }
+            drawTextLinesScaled(targetCtx, scale, blockTop);
             targetCtx.restore();
-            drawTextBandGuides(targetCtx, band);
+            drawTextBandGuides(targetCtx, stillBand);
           } else if (speed === 0) {
-            const centerY = Math.round((HEIGHT - textCacheH) / 2);
-            targetCtx.drawImage(textCacheCanvas, 0, centerY);
+            // 가운데 고정 — 문구가 길면 글자 크기를 비율로 줄여 잘리지 않게 넣는다.
+            const scale = getFixedTextScale(band);
+            const blockH = textLineCanvases.length * textLineH * scale;
+            drawTextLinesScaled(targetCtx, scale, (HEIGHT - blockH) / 2);
           } else if (textLineCanvases.length) {
             const scaledSpeed = speed * (HEIGHT / 1280);
             const travelDist = getTextTravelPx();
@@ -2480,7 +2665,7 @@
       return true;
     }
 
-    function playStreamFrom(mObj, loopClip = true) {
+    function playStreamFrom(mObj, loopClip = true, offsetSec = 0) {
       if (!mObj || mObj.mode === 'none') { stopLiveAudio(); return; }
 
       const track = (mObj.mode === 'builtin' && mObj.builtinIdx >= 0) ? BUILTIN_TRACKS[mObj.builtinIdx] : null;
@@ -2492,7 +2677,10 @@
 
       const total = Math.max(5, mObj.duration || (track ? (track.duration || 60) : 60));
       const range = getMusicRange(mObj);
-      const startSec = range.start;
+      // offsetSec = 곡 안에서 몇 초 지점부터 들려줄지 (미리보기 시크바·멈춤 지점)
+      const clipLen = Math.max(0.5, range.end - range.start);
+      const off = Math.max(0, Number(offsetSec) || 0) % clipLen;
+      const startSec = Math.min(range.end - 0.05, range.start + off);
       const endSec = Math.min(total, range.end);
       const st = { mObj, loopClip, startSec, endSec, seekDone: false };
       currentPlay = st;
@@ -2800,6 +2988,24 @@
       showToast(selectedImages.length ? `사진 ${selectedImages.length}장이 적용됐어요!` : '기본 배경으로 설정됐어요.', '📷');
     });
 
+    // ⏱ 사진 1장당 시간 (4초 · 8초 · 10초) — 미리보기 길이·전환·저장에 모두 적용
+    function refreshPhotoSecUI() {
+      document.querySelectorAll('.photo-sec-btn').forEach((b) => {
+        b.classList.toggle('selected', Number(b.dataset.photoSec) === photoSlideSec);
+      });
+    }
+    document.querySelectorAll('.photo-sec-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const v = Number(b.dataset.photoSec);
+        if (!PHOTO_SEC_OPTIONS.includes(v)) return;
+        photoSlideSec = v;
+        lastFrameTime = 0;
+        refreshPhotoSecUI();
+        scheduleDraftSave();
+        showToast(`사진 1장당 ${v}초로 설정했어요`, '⏱', 1600);
+      });
+    });
+
     // ===== 2. 문구 (6주제 × 9문구 중 3개 랜덤) =====
     function pickThreeRandom(catKey, total) {
       const all = Array.from({ length: total }, (_, i) => i);
@@ -2840,7 +3046,7 @@
             savedTextPreset = key;
             savedTextBody = item.body;
             textCacheKey = '';
-            showView('home');
+            showView(textReturnView);
             showToast(`'${item.title}' 문구가 적용됐어요!`, '💌');
           });
           list.appendChild(btn);
@@ -2855,10 +3061,14 @@
       }
     }
 
-    $('btnOpenText').addEventListener('click', () => {
+    function openTextScreen() {
       $('textBodyInput').value = savedTextBody;
       updateTextPresetUI(savedTextPreset && TEXT_PRESETS[savedTextPreset] ? savedTextPreset : 'custom');
       showView('text');
+    }
+    $('btnOpenText').addEventListener('click', () => {
+      textReturnView = 'home';
+      openTextScreen();
     });
     document.querySelectorAll('.text-preset-btn').forEach((b) => {
       b.addEventListener('click', () => {
@@ -2878,12 +3088,12 @@
       showToast('문구를 지웠어요.', '🗑️');
       scheduleDraftSave();
     });
-    $('btnTextBack').addEventListener('click', () => showView('home'));
+    $('btnTextBack').addEventListener('click', () => showView(textReturnView));
     $('btnTextConfirm').addEventListener('click', () => {
       savedTextBody = $('textBodyInput').value;
       savedTextPreset = savedTextBody.trim() ? 'custom' : '';
       textCacheKey = '';
-      showView('home');
+      showView(textReturnView);
       showToast(savedTextBody.trim() ? '문구가 적용됐어요!' : '글자 없이 설정됐어요.', '💌');
     });
 
@@ -3200,20 +3410,56 @@
       showToast(savedMusic.mode === 'none' ? '음악 없음으로 설정했어요.' : '선택한 음악 구간이 적용됐어요!', '🎵');
     });
 
-    // ===== 4. 효과 =====
-    function refreshEffectUI() {
-      document.querySelectorAll('.effect-card').forEach((b) => b.classList.toggle('selected', b.dataset.effect === selectedEffect));
+    // ===== 4. 효과 (여러 개를 함께 켤 수 있다) =====
+    function effectsLabel() {
+      const names = EFFECT_KEYS.filter((k) => selectedEffects.has(k)).map((k) => EFFECT_NAMES[k]);
+      if (!names.length) return '없음';
+      if (names.length === 1) return names[0];
+      return `${names[0]} 외 ${names.length - 1}개`;
     }
+
+    function refreshEffectUI() {
+      document.querySelectorAll('.effect-card').forEach((b) => {
+        const key = b.dataset.effect;
+        const on = (key === 'none') ? selectedEffects.size === 0 : selectedEffects.has(key);
+        b.classList.toggle('selected', on);
+      });
+      const tBtn = $('btnTransitionNone');
+      if (tBtn) {
+        tBtn.classList.toggle('selected', !photoFadeOn);
+        tBtn.setAttribute('aria-pressed', photoFadeOn ? 'false' : 'true');
+      }
+    }
+
+    function toggleEffect(key) {
+      if (key === 'none') {
+        selectedEffects = new Set();
+      } else if (selectedEffects.has(key)) {
+        selectedEffects.delete(key);
+      } else {
+        selectedEffects.add(key);
+      }
+      lastFrameTime = 0;
+      refreshEffectUI();
+      refreshHomeBadges();
+      scheduleDraftSave();
+    }
+
     $('btnOpenEffect').addEventListener('click', () => { refreshEffectUI(); showView('effect'); });
     document.querySelectorAll('.effect-card').forEach((b) => {
-      b.addEventListener('click', () => {
-        selectedEffect = b.dataset.effect;
-        lastFrameTime = 0;
-        refreshEffectUI();
-        scheduleDraftSave();
-      });
+      b.addEventListener('click', () => toggleEffect(b.dataset.effect));
     });
     $('btnEffectConfirm').addEventListener('click', () => showView('home'));
+
+    // 사진 전환효과 없음 — 사진이 바뀔 때 페이드 없이 바로 넘긴다.
+    $('btnTransitionNone').addEventListener('click', () => {
+      photoFadeOn = !photoFadeOn;
+      lastFrameTime = 0;
+      refreshEffectUI();
+      if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
+      scheduleDraftSave();
+      showToast(photoFadeOn ? '사진이 부드럽게 넘어가요' : '전환효과 없이 바로 넘어가요', '🔀', 1500);
+    });
 
     // ===== 5. 미리보기 (폰트 / 크기 / 속도 0~5단계 멈춤 토글 / 저장 버튼 2종) =====
     function refreshHomeBadges() {
@@ -3238,9 +3484,8 @@
         $('homeSoundLabel').textContent = homeSoundMuted ? '꺼짐' : '켜짐';
       }
 
-      const effNames = { none: '없음', snow: '하얀 눈', sparkle: '반짝이', bokeh: '따뜻한 빛망울' };
-      $('badgeEffect').textContent = effNames[selectedEffect] || '하얀 눈';
-      $('btnOpenEffect').classList.toggle('has-value', selectedEffect !== 'none');
+      $('badgeEffect').textContent = effectsLabel();
+      $('btnOpenEffect').classList.toggle('has-value', selectedEffects.size > 0);
     }
 
     function refreshPreviewUI() {
@@ -3288,7 +3533,13 @@
       const slider = $('sliderBottomMargin');
       if (slider && Number(slider.value) !== textBottomMarginPct) slider.value = String(textBottomMarginPct);
       $('bottomMarginValue').textContent = `${textBottomMarginPct}%`;
+
+      const ov = $('sliderOverlay');
+      if (ov && Number(ov.value) !== overlayPct) ov.value = String(overlayPct);
+      $('overlayValue').textContent = `${overlayPct}%`;
+
       updatePanZoomCardUI();
+      updateSeekUI(previewPaused ? pausedElapsed : Math.max(0, (performance.now() - animStartTime) / 1000));
 
       $('shortExportDurText').textContent = `${formatKoreanDurationShort(getShortExportDurationSec())} 저장`;
 
@@ -3311,15 +3562,18 @@
       }
 
       // 멈춰 둔 상태에서 크기·속도·위치를 바꾸면 바로 눈에 보이게 다시 그린다
-      if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, true);
+      if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
     }
 
     // ===== 미리보기 메뉴가 영상을 가리지 않도록 칸을 나누는 부분 =====
     const phoneStageEl = document.querySelector('.phone-stage');
     let previewPaused = false;
     let previewFullscreen = false;
+    let previewSeeking = false;        // 시크바를 끄는 중 (재생 위치 표시로 덮어쓰지 않게)
+    let previewScrubActive = false;    // 시크바로 시간을 골랐다 → 멈춤이어도 그 시각 그대로 그린다
     let pausedElapsed = 0;
     let musicReturnView = 'home';   // 음악 화면에서 뒤로·확인을 눌렀을 때 돌아갈 화면
+    let textReturnView = 'home';    // 문구 화면에서 뒤로·확인을 눌렀을 때 돌아갈 화면
 
     function layoutPreviewCanvas() {
       if (currentView !== 'preview') return;
@@ -3351,11 +3605,12 @@
       previewFullscreen = !!on;
       $('previewTopBar').classList.toggle('hidden', previewFullscreen);
       $('previewMenuBar').classList.toggle('hidden', previewFullscreen);
+      $('previewSeekRow').classList.toggle('hidden', previewFullscreen);
       $('btnPreviewExitFull').classList.toggle('hidden', !previewFullscreen);
       requestAnimationFrame(() => {
         layoutPreviewCanvas();
         lastFrameTime = 0;
-        if (previewPaused) drawPreviewFrameAt(pausedElapsed, true);
+        if (previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
       });
     }
 
@@ -3364,6 +3619,7 @@
         drawSceneAtTime(ctx, tSec, still ? { stillText: true } : undefined);
         if (currentView === 'preview') {
           $('previewTimerBadge').textContent = `${formatTimeMMSS(tSec)} / ${formatTimeMMSS(getPreviewTotalDurationSec())}`;
+          updateSeekUI(tSec);
         }
       } catch (err) {
         console.warn('화면 그리기 실패:', err);
@@ -3374,6 +3630,7 @@
     function setPreviewPaused(paused) {
       if (currentView !== 'preview') return;
       previewPaused = !!paused;
+      previewScrubActive = false;
       if (previewPaused) {
         const totalDur = getPreviewTotalDurationSec();
         pausedElapsed = ((performance.now() - animStartTime) / 1000) % totalDur;
@@ -3383,7 +3640,9 @@
       } else {
         animStartTime = performance.now() - pausedElapsed * 1000;
         lastFrameTime = 0;
-        syncSavedMusicPlayback(true);
+        // 멈춘 지점부터 이어서 들려 준다. (처음으로 되돌아가지 않게)
+        if (savedMusic.mode !== 'none' && !homeSoundMuted) playStreamFrom(savedMusic, true, pausedElapsed);
+        else syncSavedMusicPlayback(true);
         startAnimLoop();
       }
       refreshPreviewUI();
@@ -3404,102 +3663,116 @@
       scheduleDraftSave();
     }
 
-    // ===== 🔍 사진움직임(팬앤줌) 카드 =====
-    function panZoomChipEls() {
-      return $('panZoomChips').querySelectorAll('.pz-chip');
-    }
-
+    // ===== 🔍 사진움직임(팬앤줌) — 버튼 하나로 전체 켜기/끄기 =====
     function updatePanZoomCardUI() {
       const card = $('panZoomCard');
       if (!card) return;
-      const count = selectedImages.length;
-      card.classList.toggle('hidden', count === 0);
-      if (!count) return;
-
-      const idx = (currentPhotoIdx >= 0 && currentPhotoIdx < count) ? currentPhotoIdx : 0;
-      $('panZoomCurrentLabel').textContent = `${idx + 1}/${count}`;
-
-      const chips = $('panZoomChips');
-      let els = panZoomChipEls();
-      if (els.length !== count) {
-        chips.innerHTML = '';
-        for (let i = 0; i < count; i++) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'pz-chip shrink-0 w-6 h-6 rounded-lg text-[11px] font-black border-2 active:scale-95 flex items-center justify-center tabular-nums';
-          b.dataset.photoIndex = String(i);
-          chips.appendChild(b);
-        }
-        els = panZoomChipEls();
-      }
-      els.forEach((b, i) => {
-        const on = photoPanZoomOn(selectedImages[i]);
-        const state = on
-          ? 'bg-amber-500 border-amber-600 text-white'
-          : 'bg-white border-slate-300 text-slate-400';
-        const ring = (i === idx) ? ' ring-2 ring-slate-800' : '';
-        b.className = `pz-chip shrink-0 w-6 h-6 rounded-lg text-[11px] font-black border-2 active:scale-95 flex items-center justify-center tabular-nums ${state}${ring}`;
-        b.textContent = String(i + 1);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        b.setAttribute('aria-label', `사진 ${i + 1} 사진움직임 ${on ? '끄기' : '켜기'}`);
-      });
-
-      // 지금 보이는 사진 번호가 칩 줄 가운데로 오게 (페이지는 건드리지 않는다)
-      const chipW = 28;
-      const want = Math.max(0, idx * chipW - Math.max(0, (chips.clientWidth - chipW) / 2));
-      if (Math.abs(chips.scrollLeft - want) > 4) chips.scrollLeft = want;
-
-      const curOn = photoPanZoomOn(selectedImages[idx]);
+      card.classList.toggle('hidden', selectedImages.length === 0);
       const btn = $('btnPanZoomToggle');
-      btn.textContent = curOn ? '켜짐' : '꺼짐';
-      btn.setAttribute('aria-pressed', curOn ? 'true' : 'false');
-      btn.setAttribute('aria-label', `지금 사진(${idx + 1}번) 사진움직임 ${curOn ? '끄기' : '켜기'}`);
-      btn.className = curOn
-        ? 'shrink-0 px-2 py-1 rounded-lg bg-amber-500 border-2 border-amber-600 text-white text-[11px] font-black active:scale-95 whitespace-nowrap'
-        : 'shrink-0 px-2 py-1 rounded-lg bg-white border-2 border-slate-300 text-slate-500 text-[11px] font-black active:scale-95 whitespace-nowrap';
+      if (!btn) return;
+      btn.textContent = panZoomAll ? '켜짐' : '꺼짐';
+      btn.setAttribute('aria-pressed', panZoomAll ? 'true' : 'false');
+      btn.setAttribute('aria-label', `사진움직임(팬앤줌) ${panZoomAll ? '끄기' : '켜기'}`);
+      btn.className = panZoomAll
+        ? 'shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 border-2 border-emerald-700 text-white text-[12px] font-black active:scale-95 whitespace-nowrap'
+        : 'shrink-0 px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 text-slate-500 text-[12px] font-black active:scale-95 whitespace-nowrap';
     }
 
-    // 한 사진의 사진움직임만 켜고 끈다. (다른 사진 설정은 그대로)
-    function setPhotoPanZoom(idx, on) {
-      const item = selectedImages[idx];
-      if (!item) return;
-      item.panZoom = !!on;
+    function setPanZoomAll(on) {
+      panZoomAll = !!on;
       lastFrameTime = 0;
       updatePanZoomCardUI();
-      if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, true);
+      if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
       scheduleDraftSave();
-      showToast(`사진 ${idx + 1} 사진움직임 ${on ? '켜짐' : '꺼짐'}`, '🔍', 1400);
+      showToast(`사진움직임 전체 ${panZoomAll ? '켜짐' : '꺼짐'}`, '🔍', 1500);
     }
+
+    $('btnPanZoomToggle').addEventListener('click', () => setPanZoomAll(!panZoomAll));
 
     $('sliderBottomMargin').addEventListener('input', (e) => setTextBottomMargin(e.target.value));
     $('sliderBottomMargin').addEventListener('change', (e) => setTextBottomMargin(e.target.value));
 
-    $('panZoomChips').addEventListener('click', (e) => {
-      const b = e.target.closest('.pz-chip');
-      if (!b) return;
-      const i = Number(b.dataset.photoIndex);
-      if (Number.isNaN(i) || !selectedImages[i]) return;
-      setPhotoPanZoom(i, !photoPanZoomOn(selectedImages[i]));
-    });
-    $('btnPanZoomToggle').addEventListener('click', () => {
-      const count = selectedImages.length;
-      if (!count) return;
-      const i = (currentPhotoIdx >= 0 && currentPhotoIdx < count) ? currentPhotoIdx : 0;
-      setPhotoPanZoom(i, !photoPanZoomOn(selectedImages[i]));
-    });
+    // 🌗 배경 어둡기 (0~70%)
+    function setOverlayPct(v) {
+      const next = clampOverlayPct(v);
+      if (next === overlayPct) return;
+      overlayPct = next;
+      lastFrameTime = 0;
+      const slider = $('sliderOverlay');
+      if (slider && Number(slider.value) !== next) slider.value = String(next);
+      $('overlayValue').textContent = `${next}%`;
+      if (currentView === 'preview' && previewPaused) drawPreviewFrameAt(pausedElapsed, !previewScrubActive);
+      scheduleDraftSave();
+    }
+    $('sliderOverlay').addEventListener('input', (e) => setOverlayPct(e.target.value));
+    $('sliderOverlay').addEventListener('change', (e) => setOverlayPct(e.target.value));
 
     $('btnOpenPreview').addEventListener('click', () => showView('preview'));
     $('btnPreviewBack').addEventListener('click', () => showView('home'));
-    $('btnPreviewMusic').addEventListener('click', () => {
-      musicReturnView = 'preview';
-      draftMusic = { ...savedMusic };
-      showView('music');
-      updateMusicPlayButtonsUI();
-      refreshSegmentCardUI();
+    // ✏️ 글자편집 — 미리보기에서 바로 문구 화면으로 가서 고치고 돌아온다.
+    $('btnPreviewText').addEventListener('click', () => {
+      textReturnView = 'preview';
+      openTextScreen();
     });
     $('btnPreviewExpand').addEventListener('click', () => setPreviewFullscreen(true));
     $('btnPreviewExitFull').addEventListener('click', () => setPreviewFullscreen(false));
     $('btnSpeedToggleBadge').addEventListener('click', () => setPreviewPaused(!previewPaused));
+
+    // ===== ⏱ 미리보기 시간 선택(시크바) =====
+    //  끌거나 눌러서 원하는 시간의 장면·글자·사진을 바로 본다. (멈춤 상태에서도 그 시각 그대로)
+    function updateSeekUI(tSec) {
+      const input = $('previewSeek');
+      if (!input) return;
+      const total = Math.max(0.1, getPreviewTotalDurationSec());
+      const maxRounded = Math.round(total * 10) / 10;
+      if (Number(input.max) !== maxRounded) input.max = String(maxRounded);
+      if (!previewSeeking) input.value = String(Math.min(maxRounded, Math.max(0, tSec)));
+      $('previewSeekNow').textContent = formatTimeMMSS(Math.min(total, Math.max(0, tSec)));
+      $('previewSeekTotal').textContent = formatTimeMMSS(total);
+    }
+
+    function seekPreviewTo(tSec) {
+      if (currentView !== 'preview') return;
+      const total = Math.max(0.1, getPreviewTotalDurationSec());
+      const t = Math.min(Math.max(0, total - 0.05), Math.max(0, Number(tSec) || 0));
+      previewScrubActive = true;
+      if (previewPaused) {
+        pausedElapsed = t;
+      } else {
+        animStartTime = performance.now() - t * 1000;
+        lastFrameTime = 0;
+        seekPreviewAudio(t);
+      }
+      drawPreviewFrameAt(t, false);
+      updateSeekUI(t);
+    }
+
+    // 재생 중이면 소리도 같은 지점으로 맞춘다 (멈춤이면 다시 시작할 때 맞춰진다)
+    function seekPreviewAudio(tSec) {
+      if (savedMusic.mode === 'none' || homeSoundMuted) return;
+      if (!isAudioPlaying || !currentPlay) return;
+      const range = getMusicRange(savedMusic);
+      const clipLen = Math.max(1, range.end - range.start);
+      const target = Math.min(range.end - 0.2, range.start + (tSec % clipLen));
+      try {
+        if (Math.abs(liveAudio.currentTime - target) > 0.25) liveAudio.currentTime = target;
+      } catch (_) {}
+    }
+
+    (function bindSeekSlider() {
+      const input = $('previewSeek');
+      if (!input) return;
+      const start = () => { previewSeeking = true; };
+      const end = () => { previewSeeking = false; };
+      input.addEventListener('pointerdown', start);
+      input.addEventListener('touchstart', start, { passive: true });
+      input.addEventListener('input', (e) => { previewSeeking = true; seekPreviewTo(e.target.value); });
+      input.addEventListener('change', (e) => { seekPreviewTo(e.target.value); previewSeeking = false; });
+      input.addEventListener('pointerup', end);
+      input.addEventListener('touchend', end);
+      input.addEventListener('pointercancel', end);
+      input.addEventListener('blur', end);
+    })();
 
     function toggleSound() {
       if (savedMusic.mode === 'none') return;
@@ -3522,7 +3795,11 @@
         scheduleDraftSave();
         const opt = FONT_OPTIONS[selectedFontKey];
         if (document.fonts && document.fonts.load) {
-          try { await document.fonts.load(`${opt.weight} 36px "${opt.loadFamily}"`); textCacheKey = ''; } catch (_) {}
+          try {
+            const px = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (WIDTH / 720) * opt.sizeScale);
+            await document.fonts.load(`${opt.weight} ${px}px ${opt.family}`, savedTextBody || '가');
+            textCacheKey = '';
+          } catch (_) {}
         }
       });
     });
@@ -4013,6 +4290,9 @@
       clearExportMemory();
       showView('saving');
 
+      // 글꼴(동글동글 등) 조각을 다 받은 뒤에 길이를 재고 그린다 — 저장된 영상의 글자가 섞이지 않게
+      await ensureTextFontReadyForExport();
+
       const durationSec = exportMode === 'short' ? getShortExportDurationSec() : getMusicClipDuration(savedMusic);
 
       if (durationSec > 75) {
@@ -4134,6 +4414,7 @@
       const restored = await restoreDraftOnStart();
       refreshHomeBadges();
       refreshEffectUI();
+      refreshPhotoSecUI();
       refreshPreviewUI();
       if (restored) showDraftRestoredNotice();
     });
