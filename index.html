@@ -1035,9 +1035,21 @@
           class="absolute left-2.5 bottom-2.5 z-30 px-3.5 py-2.5 rounded-2xl bg-[#F5C24B] active:scale-95 text-amber-950 text-[15px] font-black shadow-lg whitespace-nowrap">
           ⛶ 크게하기
         </button>
-        <div id="previewTimerBadge"
-          class="absolute right-2.5 bottom-2.5 z-20 px-2.5 py-1.5 rounded-full bg-slate-900/80 text-amber-300 text-[13px] font-black shadow tabular-nums whitespace-nowrap">
-          00:00 / 00:15
+        <div class="absolute right-2.5 bottom-2.5 z-30 flex flex-col items-end gap-1.5">
+          <button type="button" id="btnPreviewPlayback" aria-label="미리보기 재생 또는 일시정지"
+            class="w-10 h-10 rounded-full bg-slate-900/80 border border-white/25 text-white shadow-lg active:scale-95 flex items-center justify-center">
+            <svg id="previewPlaySvg" class="hidden w-5 h-5 translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <svg id="previewPauseSvg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </button>
+          <div id="previewTimerBadge"
+            class="px-2.5 py-1.5 rounded-full bg-slate-900/80 text-amber-300 text-[13px] font-black shadow tabular-nums whitespace-nowrap">
+            00:00 / 00:15
+          </div>
         </div>
       </div>
 
@@ -2163,8 +2175,7 @@
 
     function startAnimLoop() {
       if (rafId === null && !isExporting && !document.hidden && isCanvasVisible()) {
-        // 키프레임으로 멉춘 미리보기는 저절로 다시 돌리지 않는다
-        if (currentView === 'preview' && previewPaused) return;
+        if (currentView === 'preview' && previewPlaybackHold) return;
         lastFrameTime = 0;
         rafId = requestAnimationFrame(animateLoop);
       }
@@ -2229,6 +2240,7 @@
         if (name === 'home') scheduleDraftSave();   // 확인을 마치고 홈으로 나올 때마다 임시 저장
       } else if (name === 'preview') {
         previewPaused = false;
+        previewPlaybackHold = false;
         previewScrubActive = false;
         previewSeeking = false;
         previewMenuHidden = false;       // 들어올 때는 메뉴가 보이는 상태로 시작
@@ -2262,6 +2274,7 @@
       }
       if (isCanvasVisible()) startAnimLoop();
       syncLiveAudioForView();
+      if (currentView === 'preview' && typeof updatePreviewPlaybackBtnUI === 'function') updatePreviewPlaybackBtnUI();
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -3237,7 +3250,7 @@
     function shouldPlayLiveAudio() {
       if (isExporting || document.hidden || homeSoundMuted) return false;
       if (!savedMusic || savedMusic.mode === 'none') return false;
-      if (currentView === 'preview') return !previewPaused;
+      if (currentView === 'preview') return !previewPaused && !previewPlaybackHold;
       if (currentView === 'music') return musicListenIntent;
       return false;
     }
@@ -4095,6 +4108,8 @@
     // ===== 미리보기 메뉴가 영상을 가리지 않도록 칸을 나누는 부분 =====
     const phoneStageEl = document.querySelector('.phone-stage');
     let previewPaused = false;
+    let previewPlaybackHold = false;
+    let holdElapsed = 0;
     let previewFullscreen = false;
     let previewSeeking = false;        // 시크바를 끄는 중 (재생 위치 표시로 덮어쓰지 않게)
     let previewScrubActive = false;    // 시크바로 시간을 골랐다 → 멈춤이어도 그 시각 그대로 그린다
@@ -4301,6 +4316,42 @@
         e.preventDefault();
         $('quickEditBody').focus();
       }
+    });
+
+    function updatePreviewPlaybackBtnUI() {
+      const playSvg = $('previewPlaySvg');
+      const pauseSvg = $('previewPauseSvg');
+      if (!playSvg || !pauseSvg) return;
+      const showPlay = previewPlaybackHold || (shouldPlayLiveAudio() && liveAudio.paused && !isAudioPlaying);
+      playSvg.classList.toggle('hidden', !showPlay);
+      pauseSvg.classList.toggle('hidden', showPlay);
+    }
+
+    $('btnPreviewPlayback').addEventListener('click', () => {
+      if (currentView !== 'preview') return;
+      const needWake = !previewPlaybackHold && ((shouldPlayLiveAudio() && liveAudio.paused) || rafId === null);
+      if (needWake) {
+        previewPlaybackHold = false;
+        previewScrollLastNow = performance.now();
+        lastFrameTime = 0;
+        startAnimLoop();
+        if (shouldPlayLiveAudio()) playStreamFrom(savedMusic, true, previewElapsedNow());
+        updatePreviewPlaybackBtnUI();
+        return;
+      }
+      previewPlaybackHold = !previewPlaybackHold;
+      if (previewPlaybackHold) {
+        holdElapsed = previewElapsedNow();
+        stopAnimLoop();
+        stopLiveAudio();
+      } else {
+        animStartTime = performance.now() - holdElapsed * 1000;
+        previewScrollLastNow = performance.now();
+        lastFrameTime = 0;
+        startAnimLoop();
+        syncLiveAudioForView();
+      }
+      updatePreviewPlaybackBtnUI();
     });
 
     $('btnPreviewExpand').addEventListener('click', () => setPreviewFullscreen(!previewFullscreen));
