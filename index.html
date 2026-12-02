@@ -3190,7 +3190,7 @@
     // 지금 영상이 보이는 지점(초) — 음악도 같은 지점에서 시작하게 맞춘다
     function previewElapsedNow() {
       const total = Math.max(1, getPreviewTotalDurationSec());
-      const t = previewPaused ? pausedElapsed : ((performance.now() - animStartTime) / 1000);
+      const t = (performance.now() - animStartTime) / 1000;
       return ((t % total) + total) % total;
     }
 
@@ -4233,7 +4233,7 @@
       const rect = canvas.getBoundingClientRect();
       const h = Math.max(120, rect.height || 400);
       textStillCenterPct = clampStillCenterPct(textDragStartPct + (dy / h) * 100);
-      drawPreviewFrameAt(previewElapsedNow(), true);
+      lastFrameTime = 0;
     });
     const endTextDrag = () => {
       if (!textDragActive) return;
