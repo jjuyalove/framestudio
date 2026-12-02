@@ -1050,67 +1050,69 @@
 
         <!-- 글꼴 4종 -->
         <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" data-font="dandi" class="preview-font-btn preview-font-chip selected py-1.5 px-1 rounded-xl text-[14px] font-dandi whitespace-nowrap">단디체</button>
-          <button type="button" data-font="dongle" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[16px] leading-none font-dongle whitespace-nowrap">동글동글</button>
-          <button type="button" data-font="ocarina" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[14px] font-ocarina whitespace-nowrap">손글씨</button>
-          <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[14px] font-bawi whitespace-nowrap">정묵바위</button>
+          <button type="button" data-font="dandi" class="preview-font-btn preview-font-chip selected py-1 px-1 rounded-xl text-[13px] font-dandi whitespace-nowrap">단디체</button>
+          <button type="button" data-font="dongle" class="preview-font-btn preview-font-chip py-1 px-1 rounded-xl text-[15px] leading-none font-dongle whitespace-nowrap">동글동글</button>
+          <button type="button" data-font="ocarina" class="preview-font-btn preview-font-chip py-1 px-1 rounded-xl text-[13px] font-ocarina whitespace-nowrap">손글씨</button>
+          <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-1 px-1 rounded-xl text-[13px] font-bawi whitespace-nowrap">정묵바위</button>
         </div>
 
-        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 · 글자위치 (3줄로 널찍하고 시원하게 구성) -->
-        <div class="space-y-1.5">
+        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 · 글자위치 (3줄, 여백을 줄여 저장 버튼을 크게) -->
+        <div class="space-y-1">
           <!-- 1줄: 글자크기 -->
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1">
             <div class="flex items-center gap-2">
-              <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">글자크기</span>
+              <span class="text-[13px] font-black text-slate-800 whitespace-nowrap">글자크기</span>
               <div id="fontStepDots" class="flex items-center gap-1"></div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" id="btnFontSmaller" aria-label="글자 작게"
-                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[18px] font-black flex items-center justify-center transition-colors">－</button>
+                class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[16px] font-black flex items-center justify-center transition-colors">－</button>
               <button type="button" id="btnFontLarger" aria-label="글자 크게"
-                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[18px] font-black flex items-center justify-center transition-colors">＋</button>
+                class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[16px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
 
           <!-- 2줄: 글자속도 -->
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1">
             <div class="flex items-center gap-2">
-              <span id="speedLabel" class="text-[14px] font-black text-slate-800 whitespace-nowrap">글자속도</span>
+              <span id="speedLabel" class="text-[13px] font-black text-slate-800 whitespace-nowrap">글자속도</span>
               <div id="speedStepDots" class="flex items-center gap-1"></div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
-                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[18px] font-black flex items-center justify-center transition-colors">－</button>
+                class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[16px] font-black flex items-center justify-center transition-colors">－</button>
               <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
-                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[18px] font-black flex items-center justify-center transition-colors">＋</button>
+                class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[16px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
 
           <!-- 3줄: 글자위치 -->
-          <div class="flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
-            <span class="text-[14px] font-black text-slate-800 whitespace-nowrap shrink-0">글자위치</span>
+          <div class="flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1">
+            <span class="text-[13px] font-black text-slate-800 whitespace-nowrap shrink-0">글자위치</span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
               aria-label="글자 위치 여백" />
-            <span id="bottomMarginValue" class="shrink-0 w-8 text-right text-[13px] font-black text-amber-700 tabular-nums">20%</span>
+            <span id="bottomMarginValue" class="shrink-0 w-8 text-right text-[12px] font-black text-amber-700 tabular-nums">20%</span>
           </div>
         </div>
 
-        <!-- 저장 2종 (글자길이 · 음악길이 명확히 표시) -->
-        <div class="grid grid-cols-2 gap-1.5">
+        <!-- 저장 2종 (2줄 구성 · 넉넉한 크기) -->
+        <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btnStartExportShort"
-            class="py-2 px-2 rounded-[16px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
-            <svg class="w-6 h-6 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
+            class="py-2.5 px-2.5 rounded-[18px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2">
+            <svg class="w-7 h-7 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
             <div class="text-left min-w-0">
-              <span id="shortExportDurText" class="block text-[14px] font-black leading-tight whitespace-nowrap">29초 글자길이 저장</span>
+              <span id="shortExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">29초 저장</span>
+              <span id="shortExportSubText" class="block text-[11px] font-extrabold text-amber-50 leading-tight mt-0.5 whitespace-nowrap">글자길이</span>
             </div>
           </button>
 
           <button type="button" id="btnStartExportFull" disabled
-            class="py-2 px-2 rounded-[16px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed">
-            <span id="fullExportIcon" class="hidden">🎧</span>
+            class="py-2.5 px-2.5 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed">
+            <span id="fullExportIcon" class="text-xl opacity-50 shrink-0">🎧</span>
             <div class="text-left min-w-0">
-              <span id="fullExportDurText" class="block text-[14px] font-black leading-tight whitespace-nowrap">음악 없음</span>
+              <span id="fullExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">음악 없음</span>
+              <span id="fullExportSubText" class="block text-[11px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap">노래 선택 시 가능</span>
             </div>
           </button>
         </div>
@@ -1179,10 +1181,9 @@
       </div>
 
       <div class="space-y-2.5 shrink-0">
-        <button type="button" id="btnDownloadVideo"
-          class="w-full py-3.5 rounded-2xl bg-emerald-600 active:scale-[0.98] text-white text-lg font-black shadow flex items-center justify-center gap-2">
-          <span>📥</span><span>갤러리에 다시 저장하기</span>
-        </button>
+        <div class="w-full py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800 text-base font-black flex items-center justify-center gap-2">
+          <span>✅</span><span>갤러리에 저장되었어요</span>
+        </div>
         <button type="button" id="btnShareVideo"
           class="w-full py-3.5 rounded-2xl bg-[#FEE500] active:scale-[0.98] text-[#191919] text-lg font-black shadow flex items-center justify-center gap-2">
           <span>💬</span><span>공유하기</span>
@@ -3968,20 +3969,29 @@
       const hasText = Boolean(savedTextBody.trim() || savedTextName.trim());
       const shortDurSec = getShortExportDurationSec();
       const shortLabel = hasText ? '글자길이' : '사진길이';
-      $('shortExportDurText').textContent = `${formatKoreanDurationShort(shortDurSec)} ${shortLabel} 저장`;
+      $('shortExportDurText').textContent = `${formatKoreanDurationShort(shortDurSec)} 저장`;
+      if ($('shortExportSubText')) $('shortExportSubText').textContent = shortLabel;
 
       const fullBtn = $('btnStartExportFull');
       if (!hasMusic) {
         fullBtn.disabled = true;
-        fullBtn.className = 'py-2 px-2 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed';
-        $('fullExportIcon').className = 'text-xl opacity-50';
+        fullBtn.className = 'py-2.5 px-2.5 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed';
+        $('fullExportIcon').className = 'text-xl opacity-50 shrink-0';
         $('fullExportDurText').textContent = '음악 없음';
+        if ($('fullExportSubText')) {
+          $('fullExportSubText').textContent = '노래 선택 시 가능';
+          $('fullExportSubText').className = 'block text-[11px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap';
+        }
       } else {
         const rg = getMusicRange(savedMusic);
         fullBtn.disabled = false;
-        fullBtn.className = 'py-2 px-2 rounded-[18px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5 cursor-pointer';
-        $('fullExportIcon').className = 'text-xl';
-        $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 음악길이 저장`;
+        fullBtn.className = 'py-2.5 px-2.5 rounded-[18px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2 cursor-pointer';
+        $('fullExportIcon').className = 'text-xl shrink-0';
+        $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 저장`;
+        if ($('fullExportSubText')) {
+          $('fullExportSubText').textContent = '음악길이';
+          $('fullExportSubText').className = 'block text-[11px] font-extrabold text-blue-50 leading-tight mt-0.5 whitespace-nowrap';
+        }
       }
 
       // 멈춰 둔 상태에서 크기·속도·위치를 바꾸면 바로 눈에 보이게 다시 그린다
@@ -4863,13 +4873,6 @@
     $('btnStartExportShort').addEventListener('click', () => startExport('short'));
     $('btnStartExportFull').addEventListener('click', () => startExport('full'));
     $('btnCancelExport').addEventListener('click', () => { exportCancelled = true; });
-
-    $('btnDownloadVideo').addEventListener('click', () => {
-      if (lastExportBlob) {
-        triggerDownload(lastExportBlob, lastExportName);
-        showToast('영상을 다시 저장했어요!', '📥');
-      }
-    });
 
     $('btnShareVideo').addEventListener('click', async () => {
       if (!lastExportBlob) return;
