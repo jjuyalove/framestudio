@@ -671,13 +671,23 @@
         <span id="galleryCountLabel" class="px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-800 text-sm font-black">0 / 20</span>
       </header>
 
-      <!-- 사진 1장당 재생 시간 (4초 · 8초 · 10초) -->
-      <div class="shrink-0 bg-white px-3 py-2 border-b border-slate-200 flex items-center gap-2">
-        <span class="text-[12px] font-black text-slate-700 whitespace-nowrap">⏱ 사진 1장당</span>
-        <div class="flex items-center gap-1.5 flex-1 justify-end">
-          <button type="button" data-photo-sec="4" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">4초</button>
-          <button type="button" data-photo-sec="8" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">8초</button>
-          <button type="button" data-photo-sec="10" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">10초</button>
+      <!-- 사진 1장당 재생 시간 (4초 · 8초 · 10초) + 화면 비율 (9:16 · 16:9 · 1:1) -->
+      <div class="shrink-0 bg-white px-3 py-2 border-b border-slate-200 space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] font-black text-slate-700 whitespace-nowrap">⏱ 사진 1장당</span>
+          <div class="flex items-center gap-1.5 flex-1 justify-end">
+            <button type="button" data-photo-sec="4" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">4초</button>
+            <button type="button" data-photo-sec="8" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">8초</button>
+            <button type="button" data-photo-sec="10" class="photo-sec-btn select-chip px-3.5 py-1.5 rounded-xl text-[13px] font-black text-slate-700">10초</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[12px] font-black text-slate-700 whitespace-nowrap">📐 화면 비율</span>
+          <div class="flex items-center gap-1.5 flex-1 justify-end">
+            <button type="button" data-ratio="9:16" class="ratio-btn select-chip px-3 py-1.5 rounded-xl text-[13px] font-black text-slate-700">9:16</button>
+            <button type="button" data-ratio="16:9" class="ratio-btn select-chip px-3 py-1.5 rounded-xl text-[13px] font-black text-slate-700">16:9</button>
+            <button type="button" data-ratio="1:1" class="ratio-btn select-chip px-3 py-1.5 rounded-xl text-[13px] font-black text-slate-700">1:1</button>
+          </div>
         </div>
       </div>
 
@@ -1188,8 +1198,14 @@
 
     const canvas = document.getElementById('sceneCanvas');
     const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
-    const WIDTH = canvas.width;   // 540
-    const HEIGHT = canvas.height; // 960
+    const RATIO_PRESETS = {
+      '9:16': { w: 540, h: 960 },
+      '16:9': { w: 960, h: 540 },
+      '1:1':  { w: 720, h: 720 }
+    };
+    let aspectRatioKey = '9:16';
+    let WIDTH = canvas.width;   // 540
+    let HEIGHT = canvas.height; // 960
     const FPS = 24;
     const FRAME_MS = 1000 / FPS;
     const MAX_PHOTOS = 20;
@@ -1599,23 +1615,58 @@
       });
     }
 
-    // 9:16 으로 꽉 채워 자른 캔버스 + 목록용 썸네일 만들기
-    function makePhotoItemFromImage(img) {
+    // 선택된 비율(9:16 · 16:9 · 1:1)로 꽉 채워 자른 캔버스 + 목록용 썸네일 만들기
+    function makeRawCanvasFromImage(img) {
+      const maxSide = 1280;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const rw = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+      const rh = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+      const rc = document.createElement('canvas');
+      rc.width = rw; rc.height = rh;
+      rc.getContext('2d', { alpha: false }).drawImage(img, 0, 0, rw, rh);
+      return rc;
+    }
+
+    function cropCanvasForCurrentRatio(srcCanvas) {
       const c = document.createElement('canvas');
       c.width = WIDTH; c.height = HEIGHT;
       const g = c.getContext('2d', { alpha: false });
+      const sw0 = srcCanvas.naturalWidth || srcCanvas.width;
+      const sh0 = srcCanvas.naturalHeight || srcCanvas.height;
       const cRatio = WIDTH / HEIGHT;
-      const iRatio = img.naturalWidth / img.naturalHeight;
-      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-      if (iRatio > cRatio) { sw = img.naturalHeight * cRatio; sx = (img.naturalWidth - sw) / 2; }
-      else { sh = img.naturalWidth / cRatio; sy = (img.naturalHeight - sh) / 2; }
-      g.drawImage(img, sx, sy, sw, sh, 0, 0, WIDTH, HEIGHT);
+      const iRatio = sw0 / sh0;
+      let sx = 0, sy = 0, sw = sw0, sh = sh0;
+      if (iRatio > cRatio) { sw = sh0 * cRatio; sx = (sw0 - sw) / 2; }
+      else { sh = sw0 / cRatio; sy = (sh0 - sh) / 2; }
+      g.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, WIDTH, HEIGHT);
 
       const tc = document.createElement('canvas');
       tc.width = 180; tc.height = 240;
-      tc.getContext('2d', { alpha: false }).drawImage(c, 0, 0, WIDTH, HEIGHT, 0, 0, 180, 240);
+      const tg = tc.getContext('2d', { alpha: false });
+      tg.fillStyle = '#0F172A';
+      tg.fillRect(0, 0, 180, 240);
+      const fit = Math.min(180 / WIDTH, 240 / HEIGHT);
+      const dw = WIDTH * fit, dh = HEIGHT * fit;
+      tg.drawImage(c, 0, 0, WIDTH, HEIGHT, (180 - dw) / 2, (240 - dh) / 2, dw, dh);
+      return { canvas: c, thumbUrl: tc.toDataURL('image/jpeg', 0.72) };
+    }
+
+    function makePhotoItemFromImage(img) {
+      const rawCanvas = makeRawCanvasFromImage(img);
+      const cropped = cropCanvasForCurrentRatio(rawCanvas);
       // panZoom: 이 사진만 움직임을 끌 수 있다 (기본 켜짐)
-      return { canvas: c, thumbUrl: tc.toDataURL('image/jpeg', 0.72), panZoom: true };
+      return { canvas: cropped.canvas, rawCanvas, thumbUrl: cropped.thumbUrl, panZoom: true };
+    }
+
+    function rebuildSelectedPhotosForRatio() {
+      selectedImages.forEach((item) => {
+        if (!item) return;
+        const src = item.rawCanvas || item.canvas;
+        if (!src) return;
+        const cropped = cropCanvasForCurrentRatio(src);
+        item.canvas = cropped.canvas;
+        item.thumbUrl = cropped.thumbUrl;
+      });
     }
 
     async function photoItemFromBlob(blob) {
@@ -1652,6 +1703,7 @@
         v: 1,
         savedAt: Date.now(),
         photos,
+        aspectRatio: aspectRatioKey,
         text: { preset: savedTextPreset || '', body: savedTextBody || '', name: savedTextName || '' },
         music,
         effects: [...selectedEffects],
@@ -1844,6 +1896,7 @@
       }
       if (typeof draft.panZoomAll === 'boolean') panZoomAll = draft.panZoomAll;
       if (PHOTO_SEC_OPTIONS.includes(Number(draft.photoSlideSec))) photoSlideSec = Number(draft.photoSlideSec);
+      setAspectRatio(draft.aspectRatio || '9:16', true);
       if (draft.overlayPct != null) overlayPct = clampOverlayPct(draft.overlayPct);
       const f = draft.font || {};
       if (f.key && FONT_OPTIONS[f.key]) selectedFontKey = f.key;
@@ -1921,6 +1974,7 @@
       selectedEffects = new Set(['snow']);
       panZoomAll = true;
       photoSlideSec = PHOTO_SLIDE_SEC;
+      setAspectRatio('9:16', true);
       overlayPct = OVERLAY_DEFAULT_PCT;
       selectedFontKey = 'dandi';
       fontStepIdx = 1;
@@ -2433,7 +2487,7 @@
       const text = `${savedTextBody} ${savedTextName}`.trim();
       if (!text || !document.fonts || typeof document.fonts.load !== 'function') return;
       const opt = FONT_OPTIONS[selectedFontKey] || FONT_OPTIONS.dandi;
-      const scaledFont = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (WIDTH / 720) * opt.sizeScale);
+      const scaledFont = Math.round(FONT_SIZE_STEPS[fontStepIdx] * (Math.min(WIDTH, HEIGHT) / 720) * opt.sizeScale);
       try {
         await document.fonts.load(`${opt.weight} ${scaledFont}px ${opt.family}`, text);
       } catch (_) {}
@@ -2491,7 +2545,7 @@
     function ensureTextCache(bodyText, nameText) {
       const opt = FONT_OPTIONS[selectedFontKey] || FONT_OPTIONS.dandi;
       const basePx = FONT_SIZE_STEPS[fontStepIdx];
-      const scaledFont = Math.round(basePx * (WIDTH / 720) * opt.sizeScale);
+      const scaledFont = Math.round(basePx * (Math.min(WIDTH, HEIGHT) / 720) * opt.sizeScale);
       const body = bodyText || '';
       const name = (nameText || '').trim();
       const key = `${body}||${name}||${selectedFontKey}||${scaledFont}`;
@@ -3415,6 +3469,37 @@
     });
 
     // ⏱ 사진 1장당 시간 (4초 · 8초 · 10초) — 미리보기 길이·전환·저장에 모두 적용
+    function refreshRatioUI() {
+      document.querySelectorAll('.ratio-btn').forEach((btn) => {
+        btn.classList.toggle('selected', btn.dataset.ratio === aspectRatioKey);
+      });
+    }
+
+    function setAspectRatio(nextKey, silent) {
+      const key = RATIO_PRESETS[nextKey] ? nextKey : '9:16';
+      const preset = RATIO_PRESETS[key];
+      const changed = aspectRatioKey !== key || WIDTH !== preset.w || HEIGHT !== preset.h;
+      aspectRatioKey = key;
+      WIDTH = preset.w;
+      HEIGHT = preset.h;
+      if (canvas.width !== WIDTH) canvas.width = WIDTH;
+      if (canvas.height !== HEIGHT) canvas.height = HEIGHT;
+      refreshRatioUI();
+      if (changed) {
+        defaultBgCanvas = null;
+        textCacheKey = '';
+        initParticles();
+        rebuildSelectedPhotosForRatio();
+        if (currentView === 'gallery') renderGalleryGrid();
+        lastFrameTime = 0;
+      }
+      if (!silent) scheduleDraftSave();
+    }
+
+    document.querySelectorAll('.ratio-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setAspectRatio(btn.dataset.ratio, false));
+    });
+
     function refreshPhotoSecUI() {
       document.querySelectorAll('.photo-sec-btn').forEach((b) => {
         b.classList.toggle('selected', Number(b.dataset.photoSec) === photoSlideSec);
