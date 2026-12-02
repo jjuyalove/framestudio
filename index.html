@@ -858,7 +858,7 @@
         <div class="grid grid-cols-2 gap-1">
           <!-- 글자 크기 -->
           <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">🔤 크기</span>
+            <span class="text-[15px] font-black text-slate-800 whitespace-nowrap">🔤 크기</span>
             <div class="flex-1 min-w-0"></div>
             <button type="button" id="btnFontSmaller" aria-label="글자 작게"
               class="shrink-0 w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-lg font-black flex items-center justify-center">－</button>
@@ -868,7 +868,7 @@
 
           <!-- 글자 움직임 (속도 조절 + 시작/멈춤) -->
           <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span id="speedLabel" class="text-[14px] font-black text-slate-800 whitespace-nowrap">⚡ 움직임</span>
+            <span id="speedLabel" class="text-[15px] font-black text-slate-800 whitespace-nowrap">⚡ 움직임</span>
             <div class="flex-1 min-w-0"></div>
             <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
               class="shrink-0 w-7 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-base font-black flex items-center justify-center">－</button>
@@ -880,7 +880,7 @@
 
           <!-- 글자 위치 (위 여백 20% 고정 · 아래 여백만 조절) -->
           <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">📍 위치</span>
+            <span class="text-[15px] font-black text-slate-800 whitespace-nowrap">📍 위치</span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
               aria-label="글자가 올라오기 시작하는 아래 위치 (아래 여백)" />
@@ -889,7 +889,7 @@
 
           <!-- 배경 어둡기 (글자 가독성) -->
           <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1">
-            <span class="text-[14px] font-black text-slate-800 whitespace-nowrap">🌗 어둡기</span>
+            <span class="text-[15px] font-black text-slate-800 whitespace-nowrap">🌗 어둡기</span>
             <input type="range" id="sliderOverlay" class="pm-range flex-1 min-w-0"
               min="0" max="70" step="1" value="15" aria-label="배경 어둡기 (투명도)" />
             <span id="overlayValue" class="shrink-0 w-8 text-right text-[13px] font-black text-amber-700 tabular-nums">15%</span>
@@ -2842,7 +2842,7 @@
       const off = Math.max(0, Number(offsetSec) || 0) % clipLen;
       const startSec = Math.min(range.end - 0.05, range.start + off);
       const endSec = Math.min(total, range.end);
-      const st = { mObj, loopClip, startSec, endSec, seekDone: false };
+      const st = { mObj, loopClip, startSec, endSec, seekDone: false, callAt: performance.now() };
       currentPlay = st;
 
       let urlIdx = 0;
@@ -2862,7 +2862,9 @@
         if (myToken !== audioPlayToken || st.seekDone) return;
         if (liveAudio.readyState < 1) return;
         const limit = Math.max(0, (Number.isFinite(liveAudio.duration) ? liveAudio.duration : total) - 0.3);
-        const target = Math.min(startSec, limit);
+        // 파일을 받아오는 동안 흘러간 시간만큼 앞에서 시작해 영상과 어긋나지 않게 한다 (최대 2초)
+        const drift = Math.min(2, Math.max(0, (performance.now() - st.callAt) / 1000));
+        const target = Math.min(startSec + drift, limit);
         if (Math.abs(liveAudio.currentTime - target) > 0.4) {
           try { liveAudio.currentTime = target; } catch (_) {}
         }
@@ -2876,6 +2878,34 @@
           return;
         }
         const url = urls[urlIdx++];
+
+        // 같은 음악 파일이 이미 준비돼 있으면 다시 받지 않고 그 자리에서 이어서 튼다. (끊김 없음)
+        if (liveAudio.getAttribute('data-src') === url && liveAudio.readyState >= 1 && !liveAudio.error) {
+          liveAudio.onloadedmetadata = null;
+          liveAudio.onerror = null;
+          liveAudio.oncanplay = null;
+          liveAudio.ontimeupdate = segTick;
+          liveAudio.volume = 0.92;
+          const dur = Number.isFinite(liveAudio.duration) ? liveAudio.duration : total;
+          try { liveAudio.currentTime = Math.min(startSec, Math.max(0, dur - 0.3)); } catch (_) {}
+          st.seekDone = true;
+          let reusePlay = null;
+          try { reusePlay = liveAudio.play(); } catch (_) { reusePlay = null; }
+          isAudioPlaying = true;
+          updateMusicPlayButtonsUI();
+          if (reusePlay && typeof reusePlay.catch === 'function') {
+            reusePlay.catch((err) => {
+              if (myToken !== audioPlayToken) return;
+              if (err && err.name === 'NotAllowedError') {
+                pendingGestureResume = () => { if (myToken === audioPlayToken) playStreamFrom(mObj, loopClip); };
+                isAudioPlaying = false;
+                updateMusicPlayButtonsUI();
+                if (currentView === 'music') showToast('소리를 켜려면 화면을 한 번 더 눌러 주세요.', '🔊');
+              }
+            });
+          }
+          return;
+        }
         liveAudio.onerror = () => {
           if (myToken !== audioPlayToken) return;
           liveAudio.onerror = null;
@@ -2924,7 +2954,7 @@
               pendingGestureResume = () => { if (myToken === audioPlayToken) playStreamFrom(mObj, loopClip); };
               isAudioPlaying = false;
               updateMusicPlayButtonsUI();
-              showToast('소리를 켜려면 화면을 한 번 더 눌러 주세요.', '🔊');
+              if (currentView === 'music') showToast('소리를 켜려면 화면을 한 번 더 눌러 주세요.', '🔊');
               return;
             }
             if (name === 'AbortError') return;
@@ -2937,7 +2967,7 @@
       tryNext();
     }
 
-    // 음악을 틉지, 지금 화면을 기준으로 한 가지 규칙으로만 정한다.
+    // 음악을 틀지, 지금 화면을 기준으로 한 가지 규칙으로만 정한다.
     //  · 미리보기에서 재생 중일 때만 소리가 난다 (돌려보기를 멈추거나 화면을 나가면 끈다)
     //  · 3.음악 화면에서는 '듣기'를 누른 동안만 들린다
     //  · 음소거·저장 중·백그라운드에서는 언제나 끈다
