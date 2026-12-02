@@ -1006,6 +1006,14 @@
         </div>
       </div>
 
+      <!-- 상단 바 바로 아래: 배경 어둡기 조절 한 줄 (기본 10%) -->
+      <div id="previewOverlayRow" class="shrink-0 px-2.5 py-1 bg-slate-900/60 flex items-center gap-2 border-b border-white/10">
+        <span class="text-[12px] font-black text-white/90 whitespace-nowrap shrink-0">어둡기</span>
+        <input type="range" id="sliderOverlay" class="pm-range flex-1 min-w-0"
+          min="0" max="70" step="1" value="10" aria-label="배경 어둡기" />
+        <span id="overlayValue" class="shrink-0 w-8 text-right text-[12px] font-black text-amber-300 tabular-nums">10%</span>
+      </div>
+
       <!-- ② 영상 미리보기 — 왼쪽 아래 크게하기/작게보기 · 오른쪽 아래 재생시간 -->
       <div id="previewStage" class="relative flex-1 min-h-0 w-full">
         <button type="button" id="btnPreviewExpand"
@@ -1033,61 +1041,53 @@
           <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-1.5 px-1 rounded-xl text-[14px] font-bawi whitespace-nowrap">정묵바위</button>
         </div>
 
-        <!-- 2분할 표: 글자만 표시, 스마트폰 시스템 글자 크기 무시(고정 px) -->
-        <div class="grid grid-cols-2 gap-1.5">
+        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 · 위치 (스마트폰 시스템 글자 크기 무시 고정 px) -->
+        <div class="grid grid-cols-3 gap-1.5">
           <!-- 글자크기 -->
-          <div class="min-w-0 flex items-center justify-between gap-1.5 rounded-xl bg-slate-50 border-2 border-slate-200 px-2.5 py-1.5">
-            <div class="min-w-0 flex flex-col gap-1">
-              <span class="text-[14px] leading-tight font-black text-slate-800 whitespace-nowrap">글자크기</span>
-              <div id="fontStepDots" class="flex items-center gap-1"></div>
+          <div class="min-w-0 flex items-center justify-between gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span class="text-[13px] leading-tight font-black text-slate-800 whitespace-nowrap">글자크기</span>
+              <div id="fontStepDots" class="flex items-center gap-0.5"></div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btnFontSmaller" aria-label="글자 작게"
-                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[16px] font-black flex items-center justify-center transition-colors">－</button>
+                class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[15px] font-black flex items-center justify-center transition-colors">－</button>
               <button type="button" id="btnFontLarger" aria-label="글자 크게"
-                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[16px] font-black flex items-center justify-center transition-colors">＋</button>
+                class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[15px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
 
           <!-- 글자속도 -->
-          <div class="min-w-0 flex items-center justify-between gap-1.5 rounded-xl bg-slate-50 border-2 border-slate-200 px-2.5 py-1.5">
-            <div class="min-w-0 flex flex-col gap-1">
-              <span id="speedLabel" class="text-[14px] leading-tight font-black text-slate-800 whitespace-nowrap">글자속도</span>
-              <div id="speedStepDots" class="flex items-center gap-1"></div>
+          <div class="min-w-0 flex items-center justify-between gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+            <div class="min-w-0 flex flex-col gap-0.5">
+              <span id="speedLabel" class="text-[13px] leading-tight font-black text-slate-800 whitespace-nowrap">글자속도</span>
+              <div id="speedStepDots" class="flex items-center gap-0.5"></div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btnSpeedSlower" aria-label="글자 움직임 느리게"
-                class="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[16px] font-black flex items-center justify-center transition-colors">－</button>
+                class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 active:scale-95 text-slate-800 text-[15px] font-black flex items-center justify-center transition-colors">－</button>
               <button type="button" id="btnSpeedFaster" aria-label="글자 움직임 빠르게"
-                class="w-8 h-8 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[16px] font-black flex items-center justify-center transition-colors">＋</button>
+                class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[15px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
 
-          <!-- 글자 위치 (키프레임 멈춤 상태 위치 확인용) -->
-          <div class="min-w-0 flex items-center gap-1.5 rounded-xl bg-slate-50 border-2 border-slate-200 px-2.5 py-1.5">
-            <span class="text-[14px] leading-tight font-black text-slate-800 whitespace-nowrap">위치</span>
+          <!-- 글자 위치 -->
+          <div class="min-w-0 flex items-center gap-1 rounded-xl bg-slate-50 border-2 border-slate-200 px-2 py-1.5">
+            <span class="text-[13px] leading-tight font-black text-slate-800 whitespace-nowrap">위치</span>
             <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
               min="5" max="45" step="1" value="20"
-              aria-label="글자 위치 아래 여백" />
-            <span id="bottomMarginValue" class="shrink-0 w-8 text-right text-[13px] font-black text-amber-700 tabular-nums">20%</span>
-          </div>
-
-          <!-- 배경 어둡기 -->
-          <div class="min-w-0 flex items-center gap-1.5 rounded-xl bg-slate-50 border-2 border-slate-200 px-2.5 py-1.5">
-            <span class="text-[14px] leading-tight font-black text-slate-800 whitespace-nowrap">어둡기</span>
-            <input type="range" id="sliderOverlay" class="pm-range flex-1 min-w-0"
-              min="0" max="70" step="1" value="15" aria-label="배경 어둡기" />
-            <span id="overlayValue" class="shrink-0 w-8 text-right text-[13px] font-black text-amber-700 tabular-nums">15%</span>
+              aria-label="글자 위치 여백" />
+            <span id="bottomMarginValue" class="shrink-0 w-7 text-right text-[12px] font-black text-amber-700 tabular-nums">20%</span>
           </div>
         </div>
 
-        <!-- 저장 2종 -->
+        <!-- 저장 2종 (사진길이 · 음악길이 명확히 표시) -->
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" id="btnStartExportShort"
             class="py-2 px-2 rounded-[16px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5">
             <svg class="w-6 h-6 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
             <div class="text-left min-w-0">
-              <span id="shortExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">15초 저장</span>
+              <span id="shortExportDurText" class="block text-[14px] font-black leading-tight whitespace-nowrap">8초 사진길이 저장</span>
             </div>
           </button>
 
@@ -1095,7 +1095,7 @@
             class="py-2 px-2 rounded-[16px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-1.5 cursor-not-allowed">
             <span id="fullExportIcon" class="hidden">🎧</span>
             <div class="text-left min-w-0">
-              <span id="fullExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">음악 없음</span>
+              <span id="fullExportDurText" class="block text-[14px] font-black leading-tight whitespace-nowrap">음악 없음</span>
             </div>
           </button>
         </div>
@@ -1235,7 +1235,7 @@
     }
 
     // 배경 어둡기(0~70%) — 미리보기에서 글자 가독성을 보며 바로 조절
-    const OVERLAY_DEFAULT_PCT = 15;
+    const OVERLAY_DEFAULT_PCT = 10;
     const OVERLAY_MIN_PCT = 0;
     const OVERLAY_MAX_PCT = 70;
     let overlayPct = OVERLAY_DEFAULT_PCT;
@@ -1253,14 +1253,15 @@
       return { top, bottom, fade, fadeInEnd: bottom - fade, fadeOutStart: top + fade, height: bottom - top };
     }
 
-    // 글자 위치: 상·하 10% 고정 유지 (멈춤/위치 보기 모드에서만 아래 슬라이더 값 사용)
+    // 글자 위치: 키프레임(올라감)과 멈춤 상태 모두 '위치' 슬라이더 값을 반영
+    //  textBottomMarginPct: 5% ~ 45% (기본 20%)
     function getTextBandPx() {
-      return makeTextBand(SCROLL_TOP_MARGIN_PCT, SCROLL_BOTTOM_MARGIN_PCT);
+      return makeTextBand(SCROLL_TOP_MARGIN_PCT, textBottomMarginPct);
     }
 
-    // 멈춤(고정) 상태에서 '📍 글자 위치' 슬라이더가 정하는 자리
+    // 멈춤(키프레임 정지) 상태에서 글자를 세워둘 기준 구역
     function getTextStillBandPx() {
-      return makeTextBand(TEXT_TOP_MARGIN_PCT, textBottomMarginPct);
+      return makeTextBand(SCROLL_TOP_MARGIN_PCT, textBottomMarginPct);
     }
 
     let selectedFontKey = 'dandi';
@@ -3940,7 +3941,7 @@
       updatePanZoomCardUI();
       updateSeekUI(previewPaused ? pausedElapsed : Math.max(0, (performance.now() - animStartTime) / 1000));
 
-      $('shortExportDurText').textContent = `${formatKoreanDurationShort(getShortExportDurationSec())} 저장`;
+      $('shortExportDurText').textContent = `${formatKoreanDurationShort(getShortExportDurationSec())} 사진길이 저장`;
 
       const fullBtn = $('btnStartExportFull');
       if (!hasMusic) {
@@ -3953,7 +3954,7 @@
         fullBtn.disabled = false;
         fullBtn.className = 'py-2 px-2 rounded-[18px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-1.5 cursor-pointer';
         $('fullExportIcon').className = 'text-xl';
-        $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 저장`;
+        $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 음악길이 저장`;
       }
 
       // 멈춰 둔 상태에서 크기·속도·위치를 바꾸면 바로 눈에 보이게 다시 그린다
