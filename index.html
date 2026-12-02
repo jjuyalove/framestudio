@@ -1030,7 +1030,7 @@
       </div>
 
       <!-- ② 영상 미리보기 — 왼쪽 아래 크게하기/작게보기 · 오른쪽 아래 재생시간 -->
-      <div id="previewStage" class="relative flex-1 min-h-0 w-full">
+      <div id="previewStage" class="relative flex-1 min-h-0 w-full touch-none select-none">
         <button type="button" id="btnPreviewExpand"
           class="absolute left-2.5 bottom-2.5 z-30 px-3.5 py-2.5 rounded-2xl bg-[#F5C24B] active:scale-95 text-amber-950 text-[15px] font-black shadow-lg whitespace-nowrap">
           ⛶ 크게하기
@@ -1056,10 +1056,10 @@
           <button type="button" data-font="bawi" class="preview-font-btn preview-font-chip py-1 px-1 rounded-xl text-[13px] font-bawi whitespace-nowrap">정묵바위</button>
         </div>
 
-        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 · 글자위치 (3줄, 여백을 줄여 저장 버튼을 크게) -->
-        <div class="space-y-1">
+        <!-- 하단 조절 메뉴: 글자크기 · 글자속도 2줄 (글자위치는 화면 직접 드래그) -->
+        <div class="space-y-1.5">
           <!-- 1줄: 글자크기 -->
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1">
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
             <div class="flex items-center gap-2">
               <span class="text-[13px] font-black text-slate-800 whitespace-nowrap">글자크기</span>
               <div id="fontStepDots" class="flex items-center gap-1"></div>
@@ -1073,7 +1073,7 @@
           </div>
 
           <!-- 2줄: 글자속도 -->
-          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1">
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1.5">
             <div class="flex items-center gap-2">
               <span id="speedLabel" class="text-[13px] font-black text-slate-800 whitespace-nowrap">글자속도</span>
               <div id="speedStepDots" class="flex items-center gap-1"></div>
@@ -1085,34 +1085,25 @@
                 class="w-7 h-7 rounded-lg bg-amber-50 border-2 border-amber-400 active:scale-95 text-amber-800 text-[16px] font-black flex items-center justify-center transition-colors">＋</button>
             </div>
           </div>
-
-          <!-- 3줄: 글자위치 -->
-          <div class="flex items-center gap-2 rounded-xl bg-slate-50 border-2 border-slate-200 px-3 py-1">
-            <span class="text-[13px] font-black text-slate-800 whitespace-nowrap shrink-0">글자위치</span>
-            <input type="range" id="sliderBottomMargin" class="pm-range flex-1 min-w-0"
-              min="5" max="45" step="1" value="20"
-              aria-label="글자 위치 여백" />
-            <span id="bottomMarginValue" class="shrink-0 w-8 text-right text-[12px] font-black text-amber-700 tabular-nums">20%</span>
-          </div>
         </div>
 
-        <!-- 저장 2종 (2줄 구성 · 넉넉한 크기) -->
+        <!-- 저장 2종 (글자위치가 빠진 만큼 크고 시원하게) -->
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btnStartExportShort"
-            class="py-2.5 px-2.5 rounded-[18px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2">
-            <svg class="w-7 h-7 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
+            class="py-3.5 px-3 rounded-[20px] bg-gradient-to-r from-[#FBC246] via-[#F59E0B] to-[#F97316] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2">
+            <svg class="w-8 h-8 shrink-0 drop-shadow-sm" aria-hidden="true"><use href="#char-clapper" /></svg>
             <div class="text-left min-w-0">
-              <span id="shortExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">29초 저장</span>
-              <span id="shortExportSubText" class="block text-[11px] font-extrabold text-amber-50 leading-tight mt-0.5 whitespace-nowrap">글자길이</span>
+              <span id="shortExportDurText" class="block text-[16px] font-black leading-tight whitespace-nowrap">15초 저장</span>
+              <span id="shortExportSubText" class="block text-[12px] font-extrabold text-amber-50 leading-tight mt-0.5 whitespace-nowrap">글자길이</span>
             </div>
           </button>
 
           <button type="button" id="btnStartExportFull" disabled
-            class="py-2.5 px-2.5 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed">
-            <span id="fullExportIcon" class="text-xl opacity-50 shrink-0">🎧</span>
+            class="py-3.5 px-3 rounded-[20px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed">
+            <span id="fullExportIcon" class="text-2xl opacity-50 shrink-0">🎧</span>
             <div class="text-left min-w-0">
-              <span id="fullExportDurText" class="block text-[15px] font-black leading-tight whitespace-nowrap">음악 없음</span>
-              <span id="fullExportSubText" class="block text-[11px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap">노래 선택 시 가능</span>
+              <span id="fullExportDurText" class="block text-[16px] font-black leading-tight whitespace-nowrap">음악 없음</span>
+              <span id="fullExportSubText" class="block text-[12px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap">노래 선택 시 가능</span>
             </div>
           </button>
         </div>
@@ -1242,6 +1233,13 @@
     const TEXT_BOTTOM_MARGIN_MAX = 45;
     let textTopMarginPct = TEXT_TOP_MARGIN_PCT;
     let textBottomMarginPct = TEXT_BOTTOM_MARGIN_DEFAULT;
+    let textStillCenterPct = 50; // 키프레임 OFF일 때 글자 세로 중심(%) — 화면 드래그로 15%~85% 조절
+
+    function clampStillCenterPct(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 50;
+      return Math.max(15, Math.min(85, n));
+    }
 
     // 아래 여백(%)을 슬라이더 범위 안의 정수로 맞춘다
     function clampBottomMarginPct(v) {
@@ -1565,7 +1563,7 @@
           panZoomAll,
           photoSlideSec,
           overlayPct,
-          font: { key: selectedFontKey, size: fontStepIdx, speed: speedStepIdx, lastNonZeroSpeed: lastNonZeroSpeedIdx, top: textTopMarginPct, bottom: textBottomMarginPct },
+          font: { key: selectedFontKey, size: fontStepIdx, speed: speedStepIdx, lastNonZeroSpeed: lastNonZeroSpeedIdx, top: textTopMarginPct, bottom: textBottomMarginPct, stillCenterPct: textStillCenterPct },
           muted: homeSoundMuted
         }));
       } catch (_) {}
@@ -1866,6 +1864,7 @@
         : (speedStepIdx > 0 ? speedStepIdx : 2);
       if (f.top != null) textTopMarginPct = TEXT_TOP_MARGIN_PCT;   // 위 여백은 20% 고정
       if (f.bottom != null) textBottomMarginPct = clampBottomMarginPct(f.bottom);
+      if (f.stillCenterPct != null) textStillCenterPct = clampStillCenterPct(f.stillCenterPct);
       homeSoundMuted = Boolean(draft.muted);
       lastFrameTime = 0;
 
@@ -1939,6 +1938,7 @@
       lastNonZeroSpeedIdx = 2;
       textTopMarginPct = TEXT_TOP_MARGIN_PCT;
       textBottomMarginPct = TEXT_BOTTOM_MARGIN_DEFAULT;
+      textStillCenterPct = 50;
       homeSoundMuted = false;
       lastFrameTime = 0;
       try { $('textBodyInput').value = ''; } catch (_) {}
@@ -2037,7 +2037,7 @@
     function getShortExportDurationSec() {
       const hasText = Boolean(savedTextBody.trim() || savedTextName.trim());
       const speed = SPEED_STEPS[speedStepIdx];
-      if (hasText && speed > 0) {
+      if (!previewPaused && hasText && speed > 0) {
         ensureTextCache(savedTextBody, savedTextName);
         const travelDist = getTextTravelPx();
         if (travelDist > 0) {
@@ -2147,7 +2147,7 @@
             previewScrollLastNow = now;
           }
           const elapsed = ((now - animStartTime) / 1000) % getPreviewTotalDurationSec();
-          drawPreviewFrameAt(previewPaused ? pausedElapsed : elapsed, previewPaused);
+          drawPreviewFrameAt(elapsed, previewPaused);
         } else {
           const elapsed = ((now - animStartTime) / 1000) % getPreviewTotalDurationSec();
           drawPreviewFrameAt(elapsed, false);
@@ -2758,25 +2758,22 @@
         if (textCacheCanvas) {
           const speed = SPEED_STEPS[speedStepIdx];
           const band = getTextBandPx();
-          if (opts && opts.stillText && textLineCanvases.length) {
-            // 멈춤: 글자 전체를 '📍 글자 위치'가 정한 자리 가운데에 보여 주고, 점선을 긋는다.
-            // 긴 문구는 비율을 줄여서 넘치지 않게 한다.
-            const stillBand = getTextStillBandPx();
+          if (((opts && opts.stillText) || previewPaused || speed === 0) && textLineCanvases.length) {
+            // 키프레임 OFF(멈춤): 화면 드래그로 맞춘 위치(textStillCenterPct)에 글자를 세운다.
+            const stillBand = makeTextBand(8, 8);
             const scale = getFixedTextScale(stillBand);
             const blockH = textLineCanvases.length * textLineH * scale;
-            const blockTop = stillBand.top + (stillBand.height - blockH) / 2;
+            const rawTop = HEIGHT * (textStillCenterPct / 100) - blockH / 2;
+            const blockTop = Math.max(stillBand.top, Math.min(stillBand.bottom - blockH, rawTop));
             targetCtx.save();
             targetCtx.beginPath();
             targetCtx.rect(0, stillBand.top, WIDTH, stillBand.height);
             targetCtx.clip();
             drawTextLinesScaled(targetCtx, scale, blockTop);
             targetCtx.restore();
-            drawTextBandGuides(targetCtx, stillBand);
-          } else if (speed === 0) {
-            // 가운데 고정 — 문구가 길면 글자 크기를 비율로 줄여 잘리지 않게 넣는다.
-            const scale = getFixedTextScale(band);
-            const blockH = textLineCanvases.length * textLineH * scale;
-            drawTextLinesScaled(targetCtx, scale, (HEIGHT - blockH) / 2);
+            if (opts && opts.stillText && !isExporting) {
+              drawTextBandGuides(targetCtx, stillBand);
+            }
           } else if (textLineCanvases.length) {
             const scaledSpeed = speed * (HEIGHT / 1280);
             const travelDist = getTextTravelPx();
@@ -3957,40 +3954,40 @@
 
       const slider = $('sliderBottomMargin');
       if (slider && Number(slider.value) !== textBottomMarginPct) slider.value = String(textBottomMarginPct);
-      $('bottomMarginValue').textContent = `${textBottomMarginPct}%`;
+      if ($('bottomMarginValue')) $('bottomMarginValue').textContent = `${textBottomMarginPct}%`;
 
       const ov = $('sliderOverlay');
       if (ov && Number(ov.value) !== overlayPct) ov.value = String(overlayPct);
       $('overlayValue').textContent = `${overlayPct}%`;
 
       updatePanZoomCardUI();
-      updateSeekUI(previewPaused ? pausedElapsed : Math.max(0, (performance.now() - animStartTime) / 1000));
+      updateSeekUI(Math.max(0, (performance.now() - animStartTime) / 1000));
 
       const hasText = Boolean(savedTextBody.trim() || savedTextName.trim());
       const shortDurSec = getShortExportDurationSec();
-      const shortLabel = hasText ? '글자길이' : '사진길이';
+      const shortLabel = (!previewPaused && hasText) ? '글자길이' : '사진길이';
       $('shortExportDurText').textContent = `${formatKoreanDurationShort(shortDurSec)} 저장`;
       if ($('shortExportSubText')) $('shortExportSubText').textContent = shortLabel;
 
       const fullBtn = $('btnStartExportFull');
       if (!hasMusic) {
         fullBtn.disabled = true;
-        fullBtn.className = 'py-2.5 px-2.5 rounded-[18px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed';
-        $('fullExportIcon').className = 'text-xl opacity-50 shrink-0';
+        fullBtn.className = 'py-3.5 px-3 rounded-[20px] bg-slate-200 text-slate-400 shadow border-2 border-slate-300 flex items-center justify-center gap-2 cursor-not-allowed';
+        $('fullExportIcon').className = 'text-2xl opacity-50 shrink-0';
         $('fullExportDurText').textContent = '음악 없음';
         if ($('fullExportSubText')) {
           $('fullExportSubText').textContent = '노래 선택 시 가능';
-          $('fullExportSubText').className = 'block text-[11px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap';
+          $('fullExportSubText').className = 'block text-[12px] font-extrabold text-slate-400 leading-tight mt-0.5 whitespace-nowrap';
         }
       } else {
         const rg = getMusicRange(savedMusic);
         fullBtn.disabled = false;
-        fullBtn.className = 'py-2.5 px-2.5 rounded-[18px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2 cursor-pointer';
-        $('fullExportIcon').className = 'text-xl shrink-0';
+        fullBtn.className = 'py-3.5 px-3 rounded-[20px] bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB] active:scale-[0.98] text-white shadow-xl border-2 border-white flex items-center justify-center gap-2 cursor-pointer';
+        $('fullExportIcon').className = 'text-2xl shrink-0';
         $('fullExportDurText').textContent = `${formatKoreanDurationShort(rg.length)} 저장`;
         if ($('fullExportSubText')) {
           $('fullExportSubText').textContent = '음악길이';
-          $('fullExportSubText').className = 'block text-[11px] font-extrabold text-blue-50 leading-tight mt-0.5 whitespace-nowrap';
+          $('fullExportSubText').className = 'block text-[12px] font-extrabold text-blue-50 leading-tight mt-0.5 whitespace-nowrap';
         }
       }
 
@@ -4139,8 +4136,10 @@
 
     $('btnPanZoomToggle').addEventListener('click', () => setPanZoomAll(!panZoomAll));
 
-    $('sliderBottomMargin').addEventListener('input', (e) => setTextBottomMargin(e.target.value));
-    $('sliderBottomMargin').addEventListener('change', (e) => setTextBottomMargin(e.target.value));
+    if ($('sliderBottomMargin')) {
+      $('sliderBottomMargin').addEventListener('input', (e) => setTextBottomMargin(e.target.value));
+      $('sliderBottomMargin').addEventListener('change', (e) => setTextBottomMargin(e.target.value));
+    }
 
     // 🌗 배경 어둡기 (0~70%)
     function setOverlayPct(v) {
@@ -4209,8 +4208,46 @@
 
     $('btnPreviewExpand').addEventListener('click', () => setPreviewFullscreen(!previewFullscreen));
 
-    // 미리보기 영상을 톡 치면 아래 메뉴가 사라지고, 다시 치면 나타난다
+    // 미리보기 영상을 톡 치면 아래 메뉴가 사라지고, 키프레임 OFF일 땐 위아래 드래그로 글자 위치 이동
+    let textDragActive = false;
+    let textDragMoved = false;
+    let textDragStartY = 0;
+    let textDragStartPct = 50;
+    let suppressNextStageClick = false;
+
+    $('previewStage').addEventListener('pointerdown', (e) => {
+      if (currentView !== 'preview' || !previewPaused || isQuickEditOpen()) return;
+      if (e.target.closest('button') || e.target.closest('input')) return;
+      if (!savedTextBody.trim() && !savedTextName.trim()) return;
+      textDragActive = true;
+      textDragMoved = false;
+      textDragStartY = e.clientY;
+      textDragStartPct = textStillCenterPct;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!textDragActive) return;
+      const dy = e.clientY - textDragStartY;
+      if (Math.abs(dy) > 5) textDragMoved = true;
+      if (!textDragMoved) return;
+      const rect = canvas.getBoundingClientRect();
+      const h = Math.max(120, rect.height || 400);
+      textStillCenterPct = clampStillCenterPct(textDragStartPct + (dy / h) * 100);
+      drawPreviewFrameAt(previewElapsedNow(), true);
+    });
+    const endTextDrag = () => {
+      if (!textDragActive) return;
+      if (textDragMoved) {
+        suppressNextStageClick = true;
+        scheduleDraftSave();
+      }
+      textDragActive = false;
+      textDragMoved = false;
+    };
+    window.addEventListener('pointerup', endTextDrag);
+    window.addEventListener('pointercancel', endTextDrag);
+
     $('previewStage').addEventListener('click', (e) => {
+      if (suppressNextStageClick) { suppressNextStageClick = false; return; }
       if (currentView !== 'preview' || isQuickEditOpen()) return;
       if (e.target.closest('button') || e.target.closest('input')) return;
       togglePreviewMenu();
