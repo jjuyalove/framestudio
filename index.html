@@ -3250,7 +3250,7 @@
     function shouldPlayLiveAudio() {
       if (isExporting || document.hidden || homeSoundMuted) return false;
       if (!savedMusic || savedMusic.mode === 'none') return false;
-      if (currentView === 'preview') return !previewPaused && !previewPlaybackHold;
+      if (currentView === 'preview') return !previewPlaybackHold;
       if (currentView === 'music') return musicListenIntent;
       return false;
     }
@@ -4203,6 +4203,7 @@
         previewScrollLastNow = performance.now();
         lastFrameTime = 0;
         startAnimLoop();
+        syncLiveAudioForView();
       }
       refreshPreviewUI();
     }
